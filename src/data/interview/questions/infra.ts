@@ -114,4 +114,63 @@ export const INFRA_QUESTIONS: InterviewQuestion[] = [
     related: ['hardware-codesign#ch7-parallel-zero-collectives'],
     interactive: 'ring-all-reduce',
   },
+  {
+    id: 'infra-flash-attention',
+    topic: 'infra',
+    title: 'FlashAttention 为什么能加速？它减少的是计算量还是访存？',
+    difficulty: '深入',
+    sources: ['al-163', 'al-csdn-1'],
+    spoken:
+      'FlashAttention 的浮点运算量和标准注意力一样，省的是显存访问。标准实现会把 $L\\times L$ 的注意力矩阵写回显存再读回来做 softmax，带宽成了瓶颈。FlashAttention 把 Q、K、V 分块搬进片上 SRAM，在块内完成乘法、在线 softmax 和加权求和，中间矩阵从不落显存；反向时不存注意力矩阵，而是重算。结果是激活显存从 $O(L^2)$ 降到 $O(L)$，长序列下墙钟时间大幅下降。',
+    deep: [
+      '**访存瓶颈视角**：注意力是典型的 memory-bound 算子，算术强度低。片上 SRAM 带宽比 HBM 高一个量级但容量只有几十到几百 KB，所以核心思路是“把数据搬进去一次，尽量多算”。',
+      '**在线 softmax（online softmax）**：按块累积时维护当前最大值 $m$ 与指数和 $\\ell$，遇到新块就按 $m_{\\text{new}}$ 重新缩放已累积的结果：$O \\leftarrow O \\cdot e^{m_{\\text{old}} - m_{\\text{new}}} + \\dots$，数学上等价于一次性 softmax，同时保持数值稳定。',
+      '**反向重算**：不保存 $L\\times L$ 的概率矩阵，只保存 $O$、$m$、$\\ell$，反向时按块重算注意力权重。多算一遍乘法换来显存与带宽的大幅节省，整体仍然更快。',
+      '**版本演进**：FlashAttention-2 改进了工作划分与非矩阵乘运算的占比，FlashAttention-3 针对更新的硬件特性（异步与低精度）做了进一步优化。因果掩码下可以跳过上三角的整块，省掉近一半计算。',
+    ],
+    followups: [
+      '在线 softmax 的缩放公式怎么推？为什么数值稳定？',
+      'FlashAttention 和 PagedAttention 解决的是同一个问题吗？',
+      '推理 decode 阶段（$L_q=1$）FlashAttention 还有收益吗？',
+      '为什么说注意力是 memory-bound 而 MLP 更接近 compute-bound？',
+    ],
+    pitfalls: [
+      '说 FlashAttention 把复杂度从 $O(L^2)$ 降到 $O(L)$——计算量仍是 $O(L^2)$，降的是显存占用与 HBM 访问。',
+      '把它和稀疏/线性注意力混为一谈：FlashAttention 是精确注意力，结果与标准实现在数值误差内一致。',
+      '忽略反向重算这一环，解释不了为什么激活显存能降下来。',
+    ],
+    related: ['hardware-codesign#ch7-hbm-sram-fable', 'foundations#ch1-transformer-attention'],
+    interactive: 'attention-flow',
+    codeRef: 'attention-gqa',
+  },
+  {
+    id: 'infra-grad-checkpointing',
+    topic: 'infra',
+    title: '梯度检查点（重计算）是怎么省显存的？代价是多少？',
+    difficulty: '进阶',
+    sources: ['al-163'],
+    spoken:
+      '反向传播需要前向的中间激活，默认全都存着，显存随层数线性增长。梯度检查点只在少数“检查点”处保存激活，其余层的中间结果在反向时由最近的检查点重新前向算出来。如果每 $\\sqrt{N}$ 层设一个检查点，激活显存从 $O(N)$ 降到约 $O(\\sqrt{N})$，代价是多一次前向，训练时间通常增加 20%~35%。',
+    deep: [
+      '**粒度选择**：最常见的是按 Transformer 层做整层重计算（`gradient_checkpointing_enable`）；也可以选择性重计算，只对激活大但算得快的部分（如注意力内部）重算，保留 MLP 的激活，性价比更高。',
+      '**与其他手段的分工**：ZeRO 切的是模型状态，重计算省的是激活，序列/上下文并行把激活按序列维切开，三者正交，长序列训练常常一起用。',
+      '**常见坑**：开启检查点后要关掉 `use_cache`（否则与 KV Cache 冲突并产生警告）；包含随机性的模块（dropout）需要保存并复用 RNG 状态，否则前向两次结果不一致导致梯度错误——框架实现已处理，但自定义 `checkpoint` 调用时要留意；检查点段内若有 `requires_grad=False` 的输入，可能出现反向图断裂。',
+      '**估算直觉**：激活显存大致与 $b \\times L \\times d \\times \\text{层数}$ 成正比，注意力部分在未使用 FlashAttention 时还有 $b \\times h \\times L^2$ 项。所以先上 FlashAttention 消掉 $L^2$ 项，再考虑重计算与并行切分。',
+    ],
+    followups: [
+      '为什么说重计算的时间开销约等于多一次前向？',
+      '激活显存怎么随 batch size 和序列长度变化？',
+      '选择性重计算该优先重算哪部分？',
+      '推理时需要梯度检查点吗？',
+    ],
+    pitfalls: [
+      '以为重计算能省模型状态显存——它只省激活。',
+      '同时开检查点和 KV Cache，导致报警告甚至行为异常。',
+      '在小模型、短序列上盲目开启，白白损失吞吐。',
+    ],
+    related: ['hardware-codesign#ch7-memory-calculator', 'sft-flow#ch2-hparams-lora'],
+    interactive: 'memory-calculator',
+    uncertain:
+      '“增加 20%~35% 训练时间”是常见经验区间，实际取决于重计算粒度、模型结构与实现，面试中建议说区间而非精确值。',
+  },
 ]

@@ -112,6 +112,14 @@ export const ch9Inference: Chapter = {
           description: '查看 Draft 小模型如何一次草拟 γ 步、Target 大模型单步并行验货并实现严格分布无损加速。',
         },
         {
+          type: 'callout',
+          tone: 'tip',
+          title: '工程延伸：无需独立小模型的轻量草稿头（EAGLE-1/2/3）',
+          body: [
+            '在标准双模型投机采样之外，vLLM / SGLang 工程里最常用的轻量化路线是 **EAGLE 系列**（[arXiv:2401.15077](https://arxiv.org/abs/2401.15077)、[arXiv:2406.16858](https://arxiv.org/abs/2406.16858)、[arXiv:2503.01840](https://arxiv.org/abs/2503.01840)）：仅在目标大模型顶部挂一个单层 Transformer 草稿头，在特征层融合前一步语义与下一步 Token 嵌入做树状起草，并将验证后的隐状态或特征通过线性投影复用到下一步（EAGLE-3 采用多步 Training-Time Test 与高频词表映射 `d2t` 进一步压缩草稿头开销），无需单独维护第二个异构 Draft 模型显存与词表对齐。',
+          ],
+        },
+        {
           type: 'table',
           title: '推理量化方案对比（面向边缘车端与云端部署）',
           headers: ['量化方案', '权重 / 激活位宽', '核心思想', '典型加速/省显存效果与适用场景'],
@@ -149,6 +157,14 @@ export const ch9Inference: Chapter = {
   --enable-prefix-caching \\
   --max-model-len 16384`,
           caption: '实际线上参数名（如 qwen3_xml vs hermes 随 vLLM / vLLM-Ascend 版本略有演进，请以部署版本 `--help` 或发行说明为准）。',
+        },
+        {
+          type: 'callout',
+          tone: 'cockpit',
+          title: '延伸阅读：当约束解码遇上“判断先于行动”',
+          body: [
+            '如我们在第 10 章 [Jev System One 判断模型](/chapter/jev-system-one#ch10-principles-comparison) 中进一步讨论的：`xgrammar` / Outlines 等约束解码能保证输出 **100% 语法合法的 JSON**，却**不能自动校准 Token 概率**，也无法在动作执行前代替系统判断“当前语音意图是否模糊或带有间接注入风险”。高风险座舱工具链往往先由轻量 System One 门控输出校准置信度，再决定是否放行生成或工具执行。',
+          ],
         },
       ],
     },

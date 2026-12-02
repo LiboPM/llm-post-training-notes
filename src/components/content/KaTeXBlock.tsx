@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import katex from 'katex'
 import { cn } from '@/lib/utils'
+import { RichText } from './RichText'
 
 interface KaTeXBlockProps {
   formula: string
@@ -57,7 +58,7 @@ export function KaTeXBlock({
       />
       {explanation && (
         <p className="mt-2 border-t border-slate-200/80 pt-2 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:text-slate-400">
-          {explanation}
+          <RichText text={explanation} />
         </p>
       )}
     </div>

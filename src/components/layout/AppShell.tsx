@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import {
   BookOpen,
+  BriefcaseBusiness,
   CheckCircle2,
   Compass,
   FlaskConical,
@@ -18,6 +19,15 @@ import { useTheme } from './ThemeContext'
 import { useProgress } from './ProgressContext'
 import { SearchModal } from './SearchModal'
 import { cn } from '@/lib/utils'
+
+const INTERVIEW_LINKS = [
+  { path: '/interview', label: '题库总览与筛选' },
+  { path: '/interview/coding', label: '手撕代码（8 道）' },
+  { path: '/interview/company/bytedance', label: '字节跳动面经概览' },
+  { path: '/interview/company/alibaba', label: '阿里巴巴面经概览' },
+  { path: '/interview/company/tencent', label: '腾讯面经概览' },
+  { path: '/interview/sources', label: '来源与免责说明' },
+]
 
 interface AppShellProps {
   currentPath: string
@@ -96,6 +106,35 @@ export function AppShell({ currentPath, onNavigate, children }: AppShellProps) {
           <FlaskConical className="h-4 w-4 shrink-0" />
           <span>交互动图与工程工具箱 (15)</span>
         </button>
+
+        <button
+          type="button"
+          onClick={() => navClick('/interview')}
+          className={cn(
+            'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer',
+            cleanPath.startsWith('/interview')
+              ? 'bg-indigo-600 text-white shadow-sm dark:bg-indigo-500 dark:text-slate-950'
+              : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70',
+          )}
+        >
+          <BriefcaseBusiness className="h-4 w-4 shrink-0" />
+          <span>面试专区（面经 · 手撕代码）</span>
+        </button>
+
+        {cleanPath.startsWith('/interview') && (
+          <div className="ml-5 border-l border-slate-200 pl-2.5 py-1 space-y-1 dark:border-slate-800">
+            {INTERVIEW_LINKS.map((link) => (
+              <button
+                key={link.path}
+                type="button"
+                onClick={() => navClick(link.path)}
+                className="block w-full truncate rounded-md px-2 py-1 text-left text-[11px] text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100 cursor-pointer"
+              >
+                {link.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="pt-3 pb-1 px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
           九大核心章节 · 由浅入深
@@ -184,7 +223,7 @@ export function AppShell({ currentPath, onNavigate, children }: AppShellProps) {
                 <div className="flex items-center gap-1.5 text-sm font-bold tracking-tight text-slate-900 dark:text-white">
                   <span>大模型后训练实战图解</span>
                   <span className="hidden rounded-full bg-sky-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-600 sm:inline-block dark:text-sky-400">
-                    v0.1.1
+                    v0.2.0
                   </span>
                 </div>
                 <div className="hidden text-[11px] text-slate-500 sm:block dark:text-slate-400">
@@ -281,7 +320,7 @@ export function AppShell({ currentPath, onNavigate, children }: AppShellProps) {
         <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-2 px-4 sm:px-8">
           <span className="inline-flex items-center gap-1.5">
             <Sparkles className="h-3.5 w-3.5 text-sky-500" />
-            大模型后训练实战图解手册 v0.1.1 · 纯本地静态构建（KaTeX 与字体均已内嵌，无需外部 CDN）
+            大模型后训练实战图解手册 v0.2.0 · 纯本地静态构建（KaTeX 与字体均已内嵌，无需外部 CDN）
           </span>
           <span>覆盖 SFT / RLVR / GRPO / DAPO / GSPO · GPU &amp; 昇腾 NPU · Qwen2.5 / Qwen3 / Qwen-VL</span>
         </div>

@@ -5,7 +5,12 @@ import { AppShell } from '@/components/layout/AppShell'
 import { HomePage } from '@/pages/HomePage'
 import { ChapterPage } from '@/pages/ChapterPage'
 import { LabsPage } from '@/pages/LabsPage'
+import { InterviewPage } from '@/pages/InterviewPage'
+import { InterviewCodingPage } from '@/pages/InterviewCodingPage'
+import { InterviewCompanyPage } from '@/pages/InterviewCompanyPage'
+import { InterviewSourcesPage } from '@/pages/InterviewSourcesPage'
 import { getChapterBySlug } from '@/data/chapters'
+import { COMPANY_REPORTS } from '@/data/interview'
 
 function getCurrentFullPath(): string {
   return window.location.pathname + window.location.hash
@@ -59,11 +64,23 @@ export function App() {
     }
   }, [scrollToHash])
 
-  const [pathname] = fullPath.split('#')
+  const [pathname, hash] = fullPath.split('#')
 
   let pageView = <HomePage onNavigate={navigate} />
   if (pathname === '/labs') {
     pageView = <LabsPage onNavigate={navigate} />
+  } else if (pathname === '/interview') {
+    pageView = <InterviewPage onNavigate={navigate} focusQuestionId={hash} />
+  } else if (pathname === '/interview/coding') {
+    pageView = <InterviewCodingPage key={hash ?? 'coding'} onNavigate={navigate} initialId={hash} />
+  } else if (pathname === '/interview/sources') {
+    pageView = <InterviewSourcesPage onNavigate={navigate} />
+  } else if (pathname.startsWith('/interview/company/')) {
+    const slug = pathname.replace('/interview/company/', '').replace(/\/$/, '')
+    const report = COMPANY_REPORTS.find((c) => c.slug === slug)
+    if (report) {
+      pageView = <InterviewCompanyPage key={report.slug} report={report} onNavigate={navigate} />
+    }
   } else if (pathname.startsWith('/chapter/')) {
     const slug = pathname.replace('/chapter/', '').replace(/\/$/, '')
     const chapter = getChapterBySlug(slug)

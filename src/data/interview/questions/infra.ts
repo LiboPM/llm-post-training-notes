@@ -173,4 +173,64 @@ export const INFRA_QUESTIONS: InterviewQuestion[] = [
     uncertain:
       '“增加 20%~35% 训练时间”是常见经验区间，实际取决于重计算粒度、模型结构与实现，面试中建议说区间而非精确值。',
   },
+  {
+    id: 'infra-fsdp-vs-zero3',
+    topic: 'infra',
+    title: 'PyTorch FSDP 和 DeepSpeed ZeRO-3 有什么异同？怎么选？',
+    difficulty: '进阶',
+    sources: [],
+    spoken:
+      '两者的核心思想是一样的：把参数、梯度、优化器状态在数据并行组内分片，用到某一层时 all-gather 回来，算完立刻释放。差别主要在工程形态——FSDP 是 PyTorch 原生，用 wrap policy 按模块包装，和原生 API、编译栈结合更顺；DeepSpeed 通过配置文件驱动，自带 offload、ZeRO++ 等一整套功能。训练框架（如 verl、各类 SFT 框架）通常两种后端都支持，选哪个多半取决于团队已有的基建与 checkpoint 格式。',
+    deep: [
+      '**分片单位**：FSDP 的分片粒度由 wrap policy 决定，常见做法是按 Transformer 层包装（`transformer_auto_wrap_policy`）；包得太粗省不了显存，包得太细通信次数暴增。ZeRO-3 由框架自动按参数组处理。',
+      '**checkpoint 形态**：分片训练下每个 rank 只持有部分权重。FSDP 提供 `FULL_STATE_DICT`（汇聚到 rank0，可能 OOM）与 `SHARDED_STATE_DICT`（分片保存，推荐大模型使用）；DeepSpeed 保存分片状态后需要用转换脚本合成完整权重。导出给推理前务必确认已合并。',
+      '**混合分片**：FSDP 的 `HYBRID_SHARD` 在节点内分片、节点间复制，用更多显存换更少的跨节点通信，带宽受限时常常更快；DeepSpeed 侧有 ZeRO++ 等对应优化。',
+      '**与 LoRA 的配合**：只训练少量适配器时，优化器状态本就很小，ZeRO-3/FSDP 的收益主要来自切分冻结的基座参数；此时要注意冻结参数的 `requires_grad=False` 与包装策略的交互，否则可能出现“切了但没省”或反向报错。',
+    ],
+    followups: [
+      '为什么 FSDP 的 wrap policy 粒度会影响吞吐？',
+      '分片 checkpoint 怎么恢复到不同的并行度？',
+      'HYBRID_SHARD 在什么情况下比全局分片更快？',
+      'LoRA + ZeRO-3 时显存主要花在哪里？',
+    ],
+    pitfalls: [
+      '直接用 `FULL_STATE_DICT` 保存超大模型，rank0 内存被打爆。',
+      '以为换到 FSDP 就能自动省激活显存——仍然需要重计算等手段。',
+      '切换框架后沿用旧的 checkpoint 目录结构，导致恢复失败或静默加载不全。',
+    ],
+    related: ['hardware-codesign#ch7-parallel-zero-collectives', 'rl-flow#ch4-infra-verl'],
+    interactive: 'zero-sharding',
+    uncertain:
+      'FSDP 与 DeepSpeed 的功能边界随版本变化较快（FSDP2、ZeRO++ 等），本题只讲稳定的共性，具体 API 以所用版本文档为准。',
+  },
+  {
+    id: 'infra-activation-oom',
+    topic: 'infra',
+    title: '训练时 OOM 了，你按什么顺序排查和优化？激活显存怎么估？',
+    difficulty: '进阶',
+    sources: ['al-163', 'al-csdn-1'],
+    spoken:
+      '我会先把显存分成四块看：模型状态（权重、梯度、优化器）、激活、临时 buffer 与通信缓冲、以及碎片。先用公式估模型状态，$16\\Psi$ 字节起步；再估激活，它随 batch、序列长度和层数线性增长，未用 FlashAttention 时还有一项随 $L^2$ 增长。然后按“改不动模型结构”的顺序依次上手段：先 FlashAttention 消掉 $L^2$ 项，再减 micro-batch 配梯度累积，再开梯度检查点，再上 ZeRO/FSDP 切模型状态，最后才考虑 offload 或换并行策略。',
+    deep: [
+      '**激活估算**：单层 Transformer 每 token 需要缓存的激活大致正比于隐藏维 $d$ 乘上一个与实现相关的常数（残差、LayerNorm、QKV、MLP 中间维等），总量约 $c \\cdot b \\cdot L \\cdot d \\cdot n_{\\text{layer}}$ 字节；未使用融合注意力时还要加上 $b \\cdot h \\cdot L^2$ 量级的注意力矩阵项。所以序列翻倍时，前者翻倍、后者翻四倍。',
+      '**碎片与缓存**：PyTorch 的缓存分配器会保留已释放的块，`nvidia-smi` 看到的占用通常高于 `torch.cuda.memory_allocated()`。排查时用 `memory_summary()` 或内存快照工具区分“真占用”和“碎片”；变长 batch 容易加剧碎片，可用长度分桶或固定 padding 缓解。',
+      '**顺序背后的逻辑**：先做不损失数学等价性的优化（融合算子、梯度累积），再做以时间换显存的（重计算、offload），最后才是改变并行拓扑这类会影响吞吐与复杂度的改动。',
+      '**RL 训练的额外开销**：PPO 类流程同时要放 actor、critic、reward、reference 多个模型，显存压力主要来自模型份数而非单次前向；GRPO 这类免 critic 的算法本身就是一种显存优化。',
+    ],
+    followups: [
+      '序列长度从 4K 加到 32K，显存里哪一项涨得最快？',
+      '梯度累积和增大 batch size 在数学上等价吗？BN/dropout 会不会有差别？',
+      '为什么 `nvidia-smi` 的显存不等于 `memory_allocated`？',
+      'PPO 训练显存不够时，有哪些结构性的省法？',
+    ],
+    pitfalls: [
+      '一 OOM 就先去调 ZeRO 等级，忽略了便宜很多的 micro-batch + 梯度累积。',
+      '估算只算权重不算优化器状态与激活，结论偏小好几倍。',
+      '忽略了评估/生成阶段的显存峰值（长输出 + KV Cache）常常高于训练步本身。',
+    ],
+    related: ['hardware-codesign#ch7-memory-calculator', 'rl-flow#ch4-infra-verl', 'inference#ch9-prefill-decode-kv'],
+    interactive: 'memory-calculator',
+    uncertain:
+      '激活估算里的常数 $c$ 依实现而变（是否融合算子、是否重计算、注意力实现），这里只给量级关系，不给精确系数。',
+  },
 ]

@@ -16,7 +16,7 @@ export const TOPICS: { id: TopicId; label: string; blurb: string }[] = [
   { id: 'sft', label: 'SFT 与数据', blurb: 'Loss Mask、数据构造与配比、LoRA/QLoRA、遗忘与幻觉' },
   { id: 'rl', label: 'RL 与对齐', blurb: 'PPO / DPO / GRPO / DAPO / GSPO、奖励设计与 reward hacking' },
   { id: 'infra', label: '分布式训练与硬件', blurb: 'ZeRO/FSDP、3D 并行、集合通信、混合精度与激活显存' },
-  { id: 'inference', label: '推理与部署', blurb: 'KV Cache、PD 分离、采样、连续批处理、量化与工具解析' },
+  { id: 'inference', label: '推理与部署', blurb: 'KV Cache、PD 分离、采样、连续批处理、EAGLE 投机采样、量化与工具解析' },
   { id: 'agent', label: '多模态 / Agent / 工具调用', blurb: 'Agent Loop、工具调用数据与奖励、记忆与 VLM 结构' },
   { id: 'project', label: '项目深挖与场景题', blurb: '评估、Bad Case 归因、指标归因、数据 Pipeline 与排障' },
 ]

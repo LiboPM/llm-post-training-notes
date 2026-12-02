@@ -48,6 +48,11 @@ export type SectionRef =
   | 'inference#ch9-sampling-stop'
   | 'inference#ch9-batching-paged-spec-quant'
   | 'inference#ch9-tool-parsing'
+  | 'eagle-speculative#ch10-sd-fable-basics'
+  | 'eagle-speculative#ch10-landscape-eagle1'
+  | 'eagle-speculative#ch10-eagle2-tree'
+  | 'eagle-speculative#ch10-eagle3-variants'
+  | 'eagle-speculative#ch10-train-deploy-qwen'
 
 export type SourceKind =
   | '亲历帖' // 作者自述的个人面经原帖（牛客 / CSDN / 网易号等）

@@ -92,11 +92,21 @@ export const QUESTION_PLACEMENTS: Record<string, SectionRef[]> = {
   'q-agent-memory': ['inference#ch9-prefill-decode-kv'],
   'q-sampling-params': ['inference#ch9-sampling-stop'],
   'q-continuous-batching': ['inference#ch9-batching-paged-spec-quant'],
-  'q-speculative': ['inference#ch9-batching-paged-spec-quant'],
+  'q-speculative': ['inference#ch9-batching-paged-spec-quant', 'eagle-speculative#ch10-sd-fable-basics'],
   'q-quantization': ['inference#ch9-batching-paged-spec-quant'],
   'q-vllm-sglang': ['inference#ch9-batching-paged-spec-quant'],
   'q-tool-parsing': ['inference#ch9-tool-parsing'],
   'q-agent-loop': ['inference#ch9-tool-parsing'],
+
+  // 第 10 章 EAGLE 投机采样
+  'q-eagle-rejection-math': ['eagle-speculative#ch10-sd-fable-basics'],
+  'q-eagle-vs-medusa-hydra': ['eagle-speculative#ch10-landscape-eagle1'],
+  'q-eagle1-feature-shift': ['eagle-speculative#ch10-landscape-eagle1'],
+  'q-eagle2-dynamic-tree': ['eagle-speculative#ch10-eagle2-tree'],
+  'q-eagle3-ttt-fusion': ['eagle-speculative#ch10-eagle3-variants'],
+  'q-eagle-hass-griffin': ['eagle-speculative#ch10-eagle3-variants'],
+  'q-eagle-vocab-d2t': ['eagle-speculative#ch10-train-deploy-qwen'],
+  'q-eagle-batchsize-scaling': ['eagle-speculative#ch10-train-deploy-qwen'],
 }
 
 /** 手撕题同样内嵌到最贴近的小节；一题可出现在两处（例如 GQA 既属注意力也属 KV Cache）。 */

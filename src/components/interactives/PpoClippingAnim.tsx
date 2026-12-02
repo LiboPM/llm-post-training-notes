@@ -166,7 +166,7 @@ export function PpoClippingAnim() {
                 step={0.02}
                 value={epsLow}
                 onChange={(e) => setEpsLow(Number(e.target.value))}
-                className="mt-1 w-full accent-amber-500 cursor-pointer"
+                className="mt-1 w-full text-amber-500 cursor-pointer"
               />
             </div>
 
@@ -182,7 +182,7 @@ export function PpoClippingAnim() {
                 step={0.02}
                 value={epsHigh}
                 onChange={(e) => setEpsHigh(Number(e.target.value))}
-                className="mt-1 w-full accent-violet-500 cursor-pointer"
+                className="mt-1 w-full text-violet-500 cursor-pointer"
               />
             </div>
             <div className="flex gap-2">

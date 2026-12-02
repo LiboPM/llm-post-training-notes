@@ -10,7 +10,7 @@ interface FableCardProps {
 
 export function FableCard({ title, subtitle, story, takeaway }: FableCardProps) {
   return (
-    <div className="my-5 overflow-hidden rounded-2xl border border-amber-300/70 bg-gradient-to-br from-amber-50/95 via-orange-50/50 to-white shadow-sm dark:border-amber-500/30 dark:from-amber-950/35 dark:via-slate-900/90 dark:to-slate-900/95">
+    <div className="my-5 overflow-hidden rounded-2xl border border-amber-300/70 border-l-[5px] border-l-amber-400 bg-gradient-to-br from-amber-50 via-orange-50/60 to-white shadow-[0_8px_24px_-14px_rgba(217,119,6,0.45)] dark:border-amber-500/30 dark:border-l-amber-500/60 dark:shadow-sm dark:from-amber-950/35 dark:via-slate-900/90 dark:to-slate-900/95">
       <div className="flex items-center justify-between border-b border-amber-200/80 bg-amber-100/60 px-5 py-3 dark:border-amber-500/20 dark:bg-amber-900/20">
         <div className="flex items-center gap-2.5">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300">

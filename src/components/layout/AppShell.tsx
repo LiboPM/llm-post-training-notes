@@ -184,7 +184,7 @@ export function AppShell({ currentPath, onNavigate, children }: AppShellProps) {
                 <div className="flex items-center gap-1.5 text-sm font-bold tracking-tight text-slate-900 dark:text-white">
                   <span>大模型后训练实战图解</span>
                   <span className="hidden rounded-full bg-sky-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-600 sm:inline-block dark:text-sky-400">
-                    v0.1.0
+                    v0.1.1
                   </span>
                 </div>
                 <div className="hidden text-[11px] text-slate-500 sm:block dark:text-slate-400">
@@ -281,7 +281,7 @@ export function AppShell({ currentPath, onNavigate, children }: AppShellProps) {
         <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-2 px-4 sm:px-8">
           <span className="inline-flex items-center gap-1.5">
             <Sparkles className="h-3.5 w-3.5 text-sky-500" />
-            大模型后训练实战图解手册 v0.1.0 · 纯本地静态构建（KaTeX 与字体均已内嵌，无需外部 CDN）
+            大模型后训练实战图解手册 v0.1.1 · 纯本地静态构建（KaTeX 与字体均已内嵌，无需外部 CDN）
           </span>
           <span>覆盖 SFT / RLVR / GRPO / DAPO / GSPO · GPU &amp; 昇腾 NPU · Qwen2.5 / Qwen3 / Qwen-VL</span>
         </div>

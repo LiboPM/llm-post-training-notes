@@ -19,7 +19,7 @@
   - ZeRO-1/2/3 & FSDP 显存分片、Ring All-Reduce 双阶段通信、SFT/RL 显存计算器（支持 910B/910C 与 NVIDIA 卡型）
   - Qwen 模型文件夹逐文件透视、`@huggingface/jinja` 驱动的 Qwen Chat Template 实时渲染与 Token 边界检查器
   - KV Cache 增长、PagedAttention 前缀共享、Speculative Decoding 投机采样验证
-- **录制演示友好**：支持深色/浅色主题切换、顶部`演示模式`（一键收起侧边栏聚焦主内容）、每组动图支持`演示大屏`弹窗与倍速控制。
+- **录制演示友好**：默认白天（浅色）主题，可一键切换深色并记住你的选择、顶部`演示模式`（一键收起侧边栏聚焦主内容）、每组动图支持`演示大屏`弹窗与倍速控制。
 - **100% 本地资产构建**：使用 `@fontsource-variable/noto-sans-sc`、`@fontsource/inter`、`@fontsource/jetbrains-mono` 与 `katex` 本地打包，无任何 Google Fonts 或外部 CDN 运行时请求。
 
 ---
@@ -76,7 +76,7 @@ pnpm preview
 │   ├── index.css                   # Tailwind v4 主题变量与本地字体样式
 │   └── main.tsx                    # 本地字体与 KaTeX CSS 引入入口
 ├── CHANGELOG.md                    # Keep a Changelog 格式版本记录
-├── package.json                    # 版本 0.1.0
+├── package.json                    # 版本 0.1.1
 ├── vercel.json                     # Vercel SPA 路由 fallback 配置
 └── vite.config.ts                  # Vite + Tailwind CSS v4 + 路径别名配置
 ```

@@ -44,3 +44,10 @@
 2. 字体通过 `@fontsource-variable/noto-sans-sc`、`@fontsource/inter`、`@fontsource/jetbrains-mono` 在 `src/main.tsx` 引入，由 Vite 按需切分 WOFF2 子集（`unicode-range`）打入 `dist/assets/`。
 3. KaTeX CSS 与配套 `.woff2`/`.ttf` 字体同样经 `src/index.css` 的 `@import "katex/dist/katex.min.css"` 完整内联/复制进本地 `dist/`。
 4. Qwen Chat Template 沙盒使用 `@huggingface/jinja` 在本地浏览器内存中运行，无需调用远端 Hugging Face Hub API。
+
+## 主题系统
+
+- 默认主题为**白天（浅色）模式**，不读取 `prefers-color-scheme`。
+- `ThemeContext.tsx` 仅在用户主动点击主题开关时，把选择写入 `localStorage`（键 `llm-pt-theme-v2`）。
+- `index.html` 内联脚本在首屏前检查该键，仅当值为 `dark` 时给 `<html>` 加 `dark` 类，避免闪烁。
+- 新增组件时请同时写浅色与 `dark:` 样式，并以浅色为设计基准。

@@ -9,15 +9,17 @@ interface ThemeContextValue {
   toggleFocusMode: () => void
 }
 
+// v2 key: earlier builds auto-saved the default theme, which must not be mistaken for an explicit choice.
+const THEME_STORAGE_KEY = 'llm-pt-theme-v2'
+
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
     try {
-      const saved = localStorage.getItem('llm-pt-theme')
-      return saved === 'light' ? 'light' : 'dark'
+      return localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light'
     } catch {
-      return 'dark'
+      return 'light'
     }
   })
 
@@ -26,18 +28,23 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const root = document.documentElement
     root.classList.toggle('dark', theme === 'dark')
+  }, [theme])
+
+  const toggleTheme = () => {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark'
+    setTheme(next)
     try {
-      localStorage.setItem('llm-pt-theme', theme)
+      localStorage.setItem(THEME_STORAGE_KEY, next)
     } catch {
       // ignore storage failure
     }
-  }, [theme])
+  }
 
   return (
     <ThemeContext.Provider
       value={{
         theme,
-        toggleTheme: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')),
+        toggleTheme,
         focusMode,
         toggleFocusMode: () => setFocusMode((f) => !f),
       }}

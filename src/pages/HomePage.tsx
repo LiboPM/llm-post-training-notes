@@ -75,15 +75,17 @@ export function HomePage({ onNavigate }: { onNavigate: (path: string) => void })
   return (
     <div className="mx-auto max-w-6xl space-y-10 pb-12">
       {/* Hero Banner */}
-      <section className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-gradient-to-br from-slate-900 via-[#0d1629] to-[#0a1324] p-6 text-white shadow-xl sm:p-10 dark:border-slate-800">
-        <div className="bg-stage-grid pointer-events-none absolute inset-0 opacity-40" />
+      <section className="relative overflow-hidden rounded-3xl border border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-indigo-50 p-6 text-slate-900 shadow-[0_20px_50px_-24px_rgba(37,99,235,0.35)] sm:p-10 dark:border-slate-800 dark:from-slate-900 dark:via-[#0d1629] dark:to-[#0a1324] dark:text-white dark:shadow-xl">
+        <div className="bg-stage-grid pointer-events-none absolute inset-0 opacity-60 dark:opacity-40" />
+        <div className="pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full bg-sky-300/30 blur-3xl dark:bg-sky-500/10" />
+        <div className="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-indigo-300/25 blur-3xl dark:bg-indigo-500/10" />
         <div className="relative z-10 max-w-3xl space-y-5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/40 bg-sky-500/15 px-3 py-1 text-xs font-semibold text-sky-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300 bg-sky-100/80 px-3 py-1 text-xs font-semibold text-sky-800 dark:border-sky-400/40 dark:bg-sky-500/15 dark:text-sky-300">
               <Sparkles className="h-3.5 w-3.5" />
               面向大模型后训练工程师 · 寓言直觉 + 硬核公式 + 15 组交互动图
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300">
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-100/80 px-3 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-400/35 dark:bg-emerald-500/15 dark:text-emerald-300">
               Qwen2.5 / Qwen3 / VL · GPU &amp; 昇腾 NPU
             </span>
           </div>
@@ -91,12 +93,12 @@ export function HomePage({ onNavigate }: { onNavigate: (path: string) => void })
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl leading-[1.18]">
             大模型后训练实战图解手册
           </h1>
-          <p className="text-sm sm:text-base leading-relaxed text-slate-300">
+          <p className="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">
             从 Next-Token Prediction 与 SFT Loss Masking 出发，深入 RLVR / GRPO / DAPO / Dr.GRPO / GSPO
             算法本质、HBM 与昇腾 CANN/HCCL 软硬协同、Qwen 模型逐文件剖析与 vLLM 推理引擎——每一章都按
-            <span className="font-semibold text-emerald-300"> 入门</span> /
-            <span className="font-semibold text-sky-300"> 进阶</span> /
-            <span className="font-semibold text-violet-300"> 深入</span> 三层渐进设计。
+            <span className="font-semibold text-emerald-700 dark:text-emerald-300"> 入门</span> /
+            <span className="font-semibold text-sky-700 dark:text-sky-300"> 进阶</span> /
+            <span className="font-semibold text-violet-700 dark:text-violet-300"> 深入</span> 三层渐进设计。
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -108,16 +110,16 @@ export function HomePage({ onNavigate }: { onNavigate: (path: string) => void })
               size="lg"
               variant="outline"
               onClick={() => onNavigate('/labs')}
-              className="border-slate-600 bg-slate-800/80 text-white hover:bg-slate-700 hover:text-white dark:bg-slate-800/80"
+              className="border-slate-300 bg-white/90 text-slate-800 hover:bg-white hover:text-slate-900 dark:border-slate-600 dark:bg-slate-800/80 dark:text-white dark:hover:bg-slate-700 dark:hover:text-white"
             >
-              <FlaskConical className="h-4 w-4 text-emerald-400" />
+              <FlaskConical className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               直达 15 组交互动图实验室
             </Button>
             <Button
               size="lg"
               variant="ghost"
               onClick={() => onNavigate('/chapter/rl-algorithms')}
-              className="text-sky-300 hover:bg-white/10 hover:text-white"
+              className="text-sky-700 hover:bg-sky-100/80 hover:text-sky-900 dark:text-sky-300 dark:hover:bg-white/10 dark:hover:text-white"
             >
               <Cpu className="h-4 w-4" />
               RL 算法对比矩阵
@@ -125,14 +127,14 @@ export function HomePage({ onNavigate }: { onNavigate: (path: string) => void })
           </div>
 
           {/* Learning Tracker Strip */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-xs">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-sky-200/80 bg-white/70 px-4 py-3 text-xs backdrop-blur dark:border-white/10 dark:bg-white/5">
             <div className="flex items-center gap-3">
-              <span className="font-semibold text-slate-200">
+              <span className="font-semibold text-slate-700 dark:text-slate-200">
                 当前学习进度：{totalDone} / {totalSections} 节
               </span>
-              <span className="font-mono font-bold text-emerald-400">{pct}%</span>
+              <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">{pct}%</span>
             </div>
-            <div className="h-2 w-full sm:w-56 overflow-hidden rounded-full bg-slate-800">
+            <div className="h-2 w-full sm:w-56 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300"
                 style={{ width: `${pct}%` }}

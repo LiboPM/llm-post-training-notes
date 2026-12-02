@@ -439,7 +439,13 @@ export function ChatTemplateRenderer() {
           {messages.map((msg) => (
             <div
               key={msg.id}
-              className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs space-y-2 dark:border-slate-800 dark:bg-slate-900/60"
+              className={cn(
+                'rounded-xl border border-l-4 border-slate-200 bg-white p-3 text-xs space-y-2 shadow-xs dark:border-slate-800 dark:bg-slate-900/60',
+                msg.role === 'system' && 'border-l-slate-400',
+                msg.role === 'user' && 'border-l-sky-500',
+                msg.role === 'assistant' && 'border-l-emerald-500',
+                msg.role === 'tool' && 'border-l-amber-500',
+              )}
             >
               <div className="flex items-center justify-between gap-2">
                 <select
@@ -570,7 +576,7 @@ export function ChatTemplateRenderer() {
               {error}
             </div>
           ) : viewTab === 'rendered' ? (
-            <div className="max-h-[700px] overflow-y-auto rounded-xl border border-slate-800 bg-[#060911] p-4 font-mono text-xs leading-relaxed text-slate-200 whitespace-pre-wrap break-all">
+            <div className="max-h-[700px] overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-800 whitespace-pre-wrap break-all shadow-inner dark:border-slate-800 dark:bg-[#060911] dark:text-slate-200">
               {rendered.split(SPECIAL_REGEX).map((part, idx) => {
                 if (part in SPECIAL_MAP) {
                   const meta = SPECIAL_MAP[part]
@@ -581,8 +587,8 @@ export function ChatTemplateRenderer() {
                       className={cn(
                         'mx-0.5 inline-block rounded px-1.5 py-0.5 font-bold',
                         meta.special
-                          ? 'bg-sky-500/25 text-sky-300 border border-sky-500/40'
-                          : 'bg-violet-500/25 text-violet-300 border border-violet-500/40',
+                          ? 'bg-sky-100 text-sky-800 border border-sky-300 dark:bg-sky-500/25 dark:text-sky-300 dark:border-sky-500/40'
+                          : 'bg-violet-100 text-violet-800 border border-violet-300 dark:bg-violet-500/25 dark:text-violet-300 dark:border-violet-500/40',
                       )}
                     >
                       {part}

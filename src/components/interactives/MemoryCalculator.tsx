@@ -349,7 +349,7 @@ export function MemoryCalculator() {
         </div>
 
         {/* Visual Output */}
-        <div className="lg:col-span-6 flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-950/75">
+        <div className="lg:col-span-6 flex flex-col justify-between gap-4 rounded-xl border border-sky-200/70 bg-gradient-to-br from-sky-50/80 to-indigo-50/60 p-4 dark:border-slate-800 dark:from-slate-950/75 dark:to-slate-950/75 dark:bg-slate-950/75">
           <div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -372,7 +372,7 @@ export function MemoryCalculator() {
             </div>
 
             {/* Stacked Progress Bar */}
-            <div className="mt-3 relative h-7 w-full overflow-hidden rounded-xl bg-slate-200 dark:bg-slate-800">
+            <div className="mt-3 relative h-9 w-full overflow-hidden rounded-xl bg-slate-200 shadow-inner ring-1 ring-slate-300/70 dark:bg-slate-800 dark:ring-slate-700">
               <div className="flex h-full w-full">
                 {segments.map((seg) => {
                   const widthPct = Math.min(100, (seg.val / hw.hbmGb) * 100)
@@ -393,7 +393,7 @@ export function MemoryCalculator() {
               {segments.map((seg) => (
                 <div
                   key={seg.label}
-                  className="flex items-center justify-between rounded-lg border border-slate-200/80 bg-white px-3 py-2 dark:border-slate-800 dark:bg-slate-900"
+                  className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-xs dark:border-slate-800 dark:bg-slate-900"
                 >
                   <div className="flex items-center gap-2">
                     <span className={cn('h-2.5 w-2.5 rounded-sm', seg.color)} />

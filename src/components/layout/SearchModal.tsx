@@ -142,7 +142,7 @@ export function SearchModal({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索章节、公式、面试题、手撕代码、GRPO / DAPO、Loss Masking、Chat Template..."
+            placeholder="搜索章节、公式、面试题、手撕代码、EAGLE / GRPO / DAPO、Loss Masking..."
             className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100"
           />
           <kbd className="hidden rounded border border-slate-300 px-1.5 py-0.5 font-mono text-[10px] text-slate-400 sm:inline-block dark:border-slate-700">

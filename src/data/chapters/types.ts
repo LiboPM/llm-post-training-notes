@@ -16,6 +16,10 @@ export type InteractiveId =
   | 'kv-cache'
   | 'paged-attention'
   | 'speculative-decoding'
+  | 'sd-rejection-sampling'
+  | 'eagle-feature-vs-token'
+  | 'eagle-tree-attention'
+  | 'eagle3-ttt-fusion'
 
 export interface AlgorithmSpec {
   id: string

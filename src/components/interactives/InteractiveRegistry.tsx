@@ -14,6 +14,10 @@ import { ChatTemplateRenderer } from './ChatTemplateRenderer'
 import { KvCacheAnim } from './KvCacheAnim'
 import { PagedAttentionAnim } from './PagedAttentionAnim'
 import { SpeculativeDecodingAnim } from './SpeculativeDecodingAnim'
+import { SdRejectionSamplingAnim } from './SdRejectionSamplingAnim'
+import { EagleFeatureVsTokenAnim } from './EagleFeatureVsTokenAnim'
+import { EagleTreeAttentionAnim } from './EagleTreeAttentionAnim'
+import { Eagle3TttFusionAnim } from './Eagle3TttFusionAnim'
 
 export function InteractiveEmbed({ id }: { id: InteractiveId }) {
   switch (id) {
@@ -47,5 +51,13 @@ export function InteractiveEmbed({ id }: { id: InteractiveId }) {
       return <PagedAttentionAnim />
     case 'speculative-decoding':
       return <SpeculativeDecodingAnim />
+    case 'sd-rejection-sampling':
+      return <SdRejectionSamplingAnim />
+    case 'eagle-feature-vs-token':
+      return <EagleFeatureVsTokenAnim />
+    case 'eagle-tree-attention':
+      return <EagleTreeAttentionAnim />
+    case 'eagle3-ttt-fusion':
+      return <Eagle3TttFusionAnim />
   }
 }

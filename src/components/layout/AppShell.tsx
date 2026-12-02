@@ -104,7 +104,7 @@ export function AppShell({ currentPath, onNavigate, children }: AppShellProps) {
           )}
         >
           <FlaskConical className="h-4 w-4 shrink-0" />
-          <span>交互动图与工程工具箱 (15)</span>
+          <span>交互动图与工程工具箱 (19)</span>
         </button>
 
         <button
@@ -137,7 +137,7 @@ export function AppShell({ currentPath, onNavigate, children }: AppShellProps) {
         )}
 
         <div className="pt-3 pb-1 px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-          九大核心章节 · 由浅入深
+          十大核心章节 · 由浅入深
         </div>
 
         {CHAPTERS.map((ch) => {

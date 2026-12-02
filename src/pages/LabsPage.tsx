@@ -27,6 +27,10 @@ const LABS: LabMeta[] = [
   { id: 'kv-cache', title: 'KV Cache 逐拍增长', category: '系统硬件与推理', chapterPath: '/chapter/inference' },
   { id: 'paged-attention', title: 'PagedAttention 分页与共享', category: '系统硬件与推理', chapterPath: '/chapter/inference' },
   { id: 'speculative-decoding', title: 'Speculative Decoding 投机采样', category: '系统硬件与推理', chapterPath: '/chapter/inference' },
+  { id: 'sd-rejection-sampling', title: '无损拒绝采样与残差重采样', category: '系统硬件与推理', chapterPath: '/chapter/eagle-speculative#ch10-sd-fable-basics' },
+  { id: 'eagle-feature-vs-token', title: 'EAGLE-1 特征级 + 错位 Token', category: '系统硬件与推理', chapterPath: '/chapter/eagle-speculative#ch10-landscape-eagle1' },
+  { id: 'eagle-tree-attention', title: 'EAGLE-2 动态草稿树与 Tree Attention', category: '系统硬件与推理', chapterPath: '/chapter/eagle-speculative#ch10-eagle2-tree' },
+  { id: 'eagle3-ttt-fusion', title: 'EAGLE-3 多层融合与 TTT 训练', category: '系统硬件与推理', chapterPath: '/chapter/eagle-speculative#ch10-eagle3-variants' },
 ]
 
 export function LabsPage({ onNavigate }: { onNavigate: (path: string) => void }) {
@@ -43,10 +47,10 @@ export function LabsPage({ onNavigate }: { onNavigate: (path: string) => void })
             </span>
             <div>
               <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">
-                交互动图与工程工具箱（15 合 1 录制舞台）
+                交互动图与工程工具箱（19 合 1 录制舞台）
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                集中收录全站全部 15 个互动组件，配合顶部“演示模式”即可一键展开无干扰全屏演示与录屏
+                集中收录全站全部 19 个互动组件，配合顶部“演示模式”即可一键展开无干扰全屏演示与录屏
               </p>
             </div>
           </div>

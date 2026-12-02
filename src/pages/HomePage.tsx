@@ -30,9 +30,9 @@ const STAGES = [
     accent: 'from-sky-500/15 to-indigo-500/10 border-sky-500/30',
   },
   {
-    title: '第三阶段 · 软硬结合、Qwen 剖析与推理加速 (Ch 7–9)',
-    desc: '硬核拆解 GPU/昇腾 NPU 显存通信、Qwen 模型文件夹与 vLLM 推理引擎',
-    slugs: ['hardware-codesign', 'qwen-folder', 'inference'],
+    title: '第三阶段 · 软硬结合、Qwen 剖析与投机推理加速 (Ch 7–10)',
+    desc: '硬核拆解 GPU/昇腾 NPU 显存通信、Qwen 模型文件夹、vLLM 引擎与 EAGLE 1/2/3 投机采样',
+    slugs: ['hardware-codesign', 'qwen-folder', 'inference', 'eagle-speculative'],
     accent: 'from-indigo-500/15 to-violet-500/10 border-indigo-500/30',
   },
 ]
@@ -83,7 +83,7 @@ export function HomePage({ onNavigate }: { onNavigate: (path: string) => void })
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300 bg-sky-100/80 px-3 py-1 text-xs font-semibold text-sky-800 dark:border-sky-400/40 dark:bg-sky-500/15 dark:text-sky-300">
               <Sparkles className="h-3.5 w-3.5" />
-              面向大模型后训练工程师 · 寓言直觉 + 硬核公式 + 15 组交互动图
+              面向大模型后训练工程师 · 寓言直觉 + 硬核公式 + 19 组交互动图
             </span>
             <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-100/80 px-3 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-400/35 dark:bg-emerald-500/15 dark:text-emerald-300">
               Qwen2.5 / Qwen3 / VL · GPU &amp; 昇腾 NPU
@@ -113,7 +113,7 @@ export function HomePage({ onNavigate }: { onNavigate: (path: string) => void })
               className="border-slate-300 bg-white/90 text-slate-800 hover:bg-white hover:text-slate-900 dark:border-slate-600 dark:bg-slate-800/80 dark:text-white dark:hover:bg-slate-700 dark:hover:text-white"
             >
               <FlaskConical className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-              直达 15 组交互动图实验室
+              直达 19 组交互动图实验室
             </Button>
             <Button
               size="lg"
@@ -156,7 +156,7 @@ export function HomePage({ onNavigate }: { onNavigate: (path: string) => void })
             </p>
           </div>
           <Button variant="ghost" size="sm" onClick={() => onNavigate('/labs')}>
-            查看全部 15 个实验室 <ArrowRight className="h-3.5 w-3.5" />
+            查看全部 19 个实验室 <ArrowRight className="h-3.5 w-3.5" />
           </Button>
         </div>
 
@@ -193,14 +193,14 @@ export function HomePage({ onNavigate }: { onNavigate: (path: string) => void })
         </div>
       </section>
 
-      {/* 3-Stage 9-Chapter Curriculum Map */}
+      {/* 3-Stage 10-Chapter Curriculum Map */}
       <section className="space-y-6">
         <div>
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            九章进阶学习路线图 (由浅入深)
+            十章进阶学习路线图 (由浅入深)
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            建议按阶段循序推进；已有基础的工程师可直接切入第 6–8 章工具对比与 Qwen 源码剖析
+            建议按阶段循序推进；已有基础的工程师可直接切入第 6–10 章算法、Qwen 剖析与 EAGLE 投机加速
           </p>
         </div>
 
@@ -225,7 +225,12 @@ export function HomePage({ onNavigate }: { onNavigate: (path: string) => void })
                   <p className="text-xs text-slate-600 dark:text-slate-300">{stage.desc}</p>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <div
+                  className={cn(
+                    'grid grid-cols-1 gap-4',
+                    stageChapters.length === 4 ? 'md:grid-cols-2' : 'md:grid-cols-3',
+                  )}
+                >
                   {stageChapters.map((ch) => {
                     const { done, total } = getChapterRatio(ch)
                     const finished = done === total && total > 0

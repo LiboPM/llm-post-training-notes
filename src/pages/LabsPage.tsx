@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 interface LabMeta {
   id: InteractiveId
   title: string
-  category: '工具与沙盒' | 'SFT 与基础' | 'RL 原理与算法' | '系统硬件与推理'
+  category: '工具与沙盒' | 'SFT 与基础' | 'RL 原理与算法' | '系统硬件与推理' | '判断模型 (Jev)'
   chapterPath: string
 }
 
@@ -27,6 +27,10 @@ const LABS: LabMeta[] = [
   { id: 'kv-cache', title: 'KV Cache 逐拍增长', category: '系统硬件与推理', chapterPath: '/chapter/inference' },
   { id: 'paged-attention', title: 'PagedAttention 分页与共享', category: '系统硬件与推理', chapterPath: '/chapter/inference' },
   { id: 'speculative-decoding', title: 'Speculative Decoding 投机采样', category: '系统硬件与推理', chapterPath: '/chapter/inference' },
+  { id: 'jev-primitives-vs-llm', title: 'System One 与三原语 (Jev)', category: '判断模型 (Jev)', chapterPath: '/chapter/jev-system-one#ch10-system-one-fable' },
+  { id: 'jev-calibration-reliability', title: '概率校准 Reliability & ECE', category: '判断模型 (Jev)', chapterPath: '/chapter/jev-system-one#ch10-primitives-calibration' },
+  { id: 'jev-gating-routing', title: '置信度门控与座舱防线', category: '判断模型 (Jev)', chapterPath: '/chapter/jev-system-one#ch10-patterns-routing' },
+  { id: 'jev-rlcd-training', title: '三类 RLCD 与 Proper Score', category: '判断模型 (Jev)', chapterPath: '/chapter/jev-system-one#ch10-training-rlcd-laya' },
 ]
 
 export function LabsPage({ onNavigate }: { onNavigate: (path: string) => void }) {
@@ -43,10 +47,10 @@ export function LabsPage({ onNavigate }: { onNavigate: (path: string) => void })
             </span>
             <div>
               <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">
-                交互动图与工程工具箱（15 合 1 录制舞台）
+                交互动图与工程工具箱（19 合 1 录制舞台）
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                集中收录全站全部 15 个互动组件，配合顶部“演示模式”即可一键展开无干扰全屏演示与录屏
+                集中收录全站全部 19 个互动组件，配合顶部“演示模式”即可一键展开无干扰全屏演示与录屏
               </p>
             </div>
           </div>

@@ -298,4 +298,38 @@ export const RL_QUESTIONS: InterviewQuestion[] = [
     related: ['sft-principles#ch3-teacher-forcing-exposure', 'rl-algorithms#ch6-overview-fable'],
     uncertain: '“RL 是锐化而非新增能力”仍是学界有争议的观点；本题只给出可能的解释，并不是定论。',
   },
+  {
+    id: 'q-rlcd-three-meanings',
+    topic: 'rl',
+    title: '同样简称 RLCD，学术论文、TypeSafe AI 与开源 Laya 各自指什么？对比 RLAIF 解决了什么痛点？',
+    difficulty: '深入',
+    sources: [],
+    spoken:
+      '面试遇到 RLCD 必须先澄清上下文指代的三条不同路线：① **学术 ICLR 2024 论文（Yang et al., arXiv:2307.12950）**全称 Reinforcement Learning from Contrastive Distillation：面向生成式对话对齐，用正反对比提示词 $(p_+, p_-)$ 采样出特征分化更鲜明的 $(o_+, o_-)$ 偏好对（解决了 RLAIF 同一提示词采样两次极易品质相近、导致 AI 裁判打分噪音高的问题），再去训偏好模型和 PPO；② **TypeSafe AI 的 RLCD** 展开为 Reinforcement Learning for Calibrated Decisions，作为 Jev 对齐校准概率的专有框架宣传，内部配方未公开；③ **开源 Laya 配方**则是向有效选项 Logits 注入零均值高斯噪声后，用**严格适当评分规则**（Log + Spherical − RPS）作奖励跑 REINFORCE 并叠加 Soft CE 与温度缩放。',
+    deep: [
+      '为什么论文 RLCD 能显著胜过 i.i.d. RLAIF？因为当两段回答都从同一 Prompt $p$ 独立采样时，模型往往写出半斤八两的回复，AI 裁判强行挑一边会产生大量近边界错标；而 $(p_+, p_-)$ 在保持表面格式高度一致的前提下沿目标原则拉开分布，省掉了昂贵的二次长文本打分且提升了信噪比。',
+      '而针对单步离散/有序判断任务，`NanoJev` 的对照实验提醒：在已知全候选监督信号时，直接交叉熵（Observed CE）和直接向量 Brier 已经是非常强的低方差基线，并不是贴上 RL 采样器就一定比直接适当损失更优。',
+    ],
+    followups: ['为什么学术 RLCD 特别强调 $p_+$ 与 $p_-$ 的“表面形式尽量接近”？', 'Laya 为什么要在策略梯度里再加一项 $\\lambda_{\\mathrm{CE}}$ Soft CE？', 'Laya 的高斯扰动为何必须投影成零均值？'],
+    pitfalls: ['把“对比提示词生成偏好对的 PPO”和“面向校准概率的 Laya Proper Scoring 训练”混为一谈。', '把社区复现 Laya / NanoJev 的奖励公式当成 TypeSafe 闭源官方配方。'],
+    related: ['jev-system-one#ch10-training-rlcd-laya', 'rl-algorithms#ch6-ppo-dpo-family', 'rl-algorithms#ch6-group-online-family'],
+    interactive: 'jev-rlcd-training',
+    uncertain: 'TypeSafe AI 未公开 Jev 官方 RLCD 的精确奖励公式与训练配方；本题中开源可验证配方以 Laya 与 NanoJev 公开实现及 arXiv:2307.12950 原论文为准。',
+  },
+  {
+    id: 'q-proper-scoring-vs-bt-rm',
+    topic: 'rl',
+    title: 'Bradley-Terry 奖励模型（RM）与用严格适当评分规则（Proper Scoring Rule）训练的判断模型有何本质差异？',
+    difficulty: '深入',
+    sources: [],
+    spoken:
+      '核心差异在**尺度不变性 vs 真实分布恢复**。传统 RLHF 里的 Bradley-Terry RM 训练目标是 $-\\log \\sigma(r_\\phi(x, y_w) - r_\\phi(x, y_l))$，输出是无界实数标量——只要所有回答同时加上任意常数 $c$，差值完全不变，所以 RM 只保证同一题内的**成对相对排序**，标量本身绝对不能直接当概率或跨题硬阈值使用。而严格适当评分规则（如 Log Score、Brier Score、Spherical Score 与有序 RPS）在数学上保证**当且仅当模型输出的向量 $q$ 等于真实事件条件分布 $p^*$ 时，期望得分才达到唯一全局极大值**，迫使模型既答对谁最高，也把不确定性诚实地摊在概率向量里。',
+    deep: [
+      '反例对比（NanoJev 实验验证）：如果只用“猜中与否 `1[A=Y]`”给概率分布发 REINFORCE 奖励（Correctness-only），因为期望回报 $p_Y$ 对分布是**线性**的，唯一极大值会坍缩到把全部概率压给多数类的 one-hot 尖峰，彻底毁掉概率校准；而加上二次 agreement 惩罚或直接使用 Log / Brier 严格适当评分规则，才会还原真实分布。',
+      '因此在混合系统里，RM 适合做开放长生成在 RL 中的相对打分信号；而门控路由、不确定性澄清和风控告警，则需要面向严格适当评分规则训练并独立校准过的 System One 判断模型。',
+    ],
+    followups: ['为什么有序打分（Score）适合在 Log + Spherical 之外减去 RPS？', '能否把 RM 的差值通过 Sigmoid 转成胜率概率直接用作事件风险？', '如果训练标签是多人投票软频率，Soft CE 算不算严格适当评分规则？'],
+    pitfalls: ['拿无界 BT 奖励模型直接卡一个绝对阈值（例如 `r > 0.8`）作为在线风险门控依据。'],
+    related: ['rl-flow#ch4-reward-design', 'jev-system-one#ch10-principles-comparison', 'jev-system-one#ch10-training-rlcd-laya'],
+  },
 ]

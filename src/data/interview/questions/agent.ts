@@ -104,4 +104,37 @@ export const AGENT_QUESTIONS: InterviewQuestion[] = [
     related: ['qwen-folder#ch8-multimodal-vl'],
     uncertain: '各家 VLM（Qwen-VL 各版本等）的具体阶段划分与冻结策略随版本变化，请以对应技术报告为准。',
   },
+  {
+    id: 'q-choice-score-noul-confidence',
+    topic: 'agent',
+    title: 'Jev 的 Choice / Score / Noul 三类原语怎么选？为什么 Choice 常配“伴随 Noul”，Score 的置信度不能直接用 Choice 公式？',
+    difficulty: '进阶',
+    sources: [],
+    spoken:
+      '三者分别对应“无序互斥多选”（Choice）、“有序多档光谱评估”（Score）和“是/否布尔命题”（Noul）。Choice 必须搭配伴随 Noul 是为了对抗 Softmax 闭世界陷阱：Softmax 强制全选项之和为 1，就算用户输入风马牛不相及，也会硬选出最高分；与其硬塞含糊的 `"other"` 抢占概率，不如并发一个问“以上选项是否真有适用项”的 Noul 来兜底拒识。而 Score 不能套用 Choice 公式 $(p_{\\max}-1/n)/(1-1/n)$ 是因为 Score 选项有序：三档下相邻犹豫 `[0, 0.5, 0.5]` 与首尾对立 `[0.5, 0, 0.5]` 的最大概率都是 0.5，TypeSafe 用基于峰值距离的平均绝对偏差惩罚远端分散，能把后者置信度拉到 0 发出人工复核警报。',
+    deep: [
+      '此外还有三条契约细节：Noul 没有单独的 `confidence` 字段，概率本身就是信号（等价确定度可用 $|2p-1|$ 映射，默认不确定带常见 `[0.3, 0.7]`）；Question ID 仅归调用方代码索引，模型看不见，因此完整语义与 JSON 路径必须写进 `instructions`；同次请求内的问题互相独立，不要把有依赖的两个步骤硬塞同一次调用。',
+    ],
+    followups: ['如果把 `"none_of_above"` 放进 Choice 字典会发生什么？', 'Laya 开源客户段是用什么公式算 confidence 的，与 TypeSafe 官方有何差异？', '图像定位原语 `Box` 为什么同样要配一个 Noul？'],
+    pitfalls: ['把 Score 当成普通无序 Choice 处理，放过了首尾两极撕裂的高风险样本。', '把核心判断条件只写在 Question ID 名字里而不写进 `instructions`。'],
+    related: ['jev-system-one#ch10-primitives-calibration', 'jev-system-one#ch10-patterns-routing'],
+    interactive: 'jev-primitives-vs-llm',
+  },
+  {
+    id: 'q-bayes-gating-tool-security',
+    topic: 'agent',
+    title: '高风险工具（如智能座舱控车 / 资金操作）做前置概率门控时，阈值如何按风险设定？它能防住提示词注入吗？',
+    difficulty: '深入',
+    sources: [],
+    spoken:
+      '高风险动作绝不能用 0.50 或简单的 argmax 放行，而应依据 **Bayes 最小期望损失** $a^* = \\arg\\min_a \\sum_y p(y\\mid x)L(a,y)$ 设定非对称门槛——比如漏判高危动作代价 $L_{\\mathrm{FN}}=100$、语音二次确认代价 $L_{\\mathrm{confirm}}=4$，那么只要风险概率刚过 `0.04`（远低于 `0.50`）就该触发确认或拦截。更重要的是：即便采用类型化原语让 JSON 解析错误归零，也**防不住间接提示词注入**（如 Decision Hijacking `arXiv:2609.28613` 所示，外部短信或网页脏文本会偏移输出概率）；因此高危工具的真正安全边界必须是应用代码里的权限白名单、不可信字段隔离、版本校验与行车挡位联锁。',
+    deep: [
+      '车端多动作编排（如“关副驾窗，然后开后备箱”）：模型只提供动作与先后顺序信号，程序侧必须建立有向部分序依赖图、签发幂等 `action_id`，并在执行下一步前重新读取最新车速与挡位快照，防止检查与执行之间（TOCTOU）状态变化。',
+      '上线门槛调优工具：用校准后的概率跑选择性预测 **Risk–Coverage 曲线（AURC）**，量化不同阈值下的自动处理覆盖率与剩余错误率权衡。',
+    ],
+    followups: ['什么叫 TOCTOU 状态过期问题？在语音控车里怎么防？', 'Companion Noul、Confidence Gating 与 Probability Routing 三层怎么串起来？', '怎么监控线上的提示词注入概率偏移？'],
+    pitfalls: ['以为“不会输出多余文本”就天然免疫提示词注入。', '用模型返回的“高意图概率”跳过后台代码权限和挡位联锁检查。'],
+    related: ['jev-system-one#ch10-patterns-routing', 'inference#ch9-tool-parsing'],
+    interactive: 'jev-gating-routing',
+  },
 ]

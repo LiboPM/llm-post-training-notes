@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Check, Copy, FileCode2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { RichText } from './RichText'
 
 interface CodeBlockProps {
   title?: string
@@ -116,7 +117,7 @@ export function CodeBlock({
       </pre>
       {caption && (
         <div className="border-t border-slate-200 bg-white/70 px-4 py-2 text-xs text-slate-600 dark:border-slate-800/80 dark:bg-slate-900/50 dark:text-slate-400">
-          {caption}
+          <RichText text={caption} />
         </div>
       )}
     </div>

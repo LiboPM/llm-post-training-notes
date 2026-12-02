@@ -9,8 +9,13 @@
 ## [0.3.0] - 2026-12-02
 
 ### 新增
+- **第 10 章 · System One 判断模型全解（Jev / Laya / NanoJev / RLCD）**：新增完整章节（`src/data/chapters/ch10-jev.ts`，含 `入门` / `进阶` / `深入` 三层结构与原创《急诊分诊台》寓言导读），系统梳理 System One vs System Two 范式差异、三大原生类型化原语（`Choice` / `Score` / `Noul` 及扩展 `Box`）与官方置信度精确公式、五大架构模式（Speculative Fan-Out、伴随 Noul、Confidence Gating、Bayes 最小期望损失风险路由、Composite Scoring），以及在**车端座舱语音代理**中的“先判后调”工具门控与间接提示注入防御边界（`arXiv:2609.28613`）。
+- **4 组全新交互动图与工程实验室**：① System One vs System Two 与三大原语（Choice / Score 距离惩罚置信度 / 伴随 Noul）；② 概率校准实验室（实时拖动温度 $T$ 观察 Reliability Diagram、ECE、Brier Score 改善且 Top-1 Accuracy 严格不变）；③ 置信度门控、Bayes 期望损失与座舱工具安全防线；④ 三类同名“RLCD”辨析与 Laya Proper Scoring Rule 训练闭环。全站交互实验室扩充至 **19 组**，首页路线图扩充至第四阶段（十大章节）并接入侧边栏导航与 `⌘K` 全站检索。
+- **三类 RLCD 辨析与开源实战配方**：清晰界定学术对比蒸馏 RLCD（Yang et al., `arXiv:2307.12950`, ICLR 2024）、TypeSafe 闭源 RLCD（*Reinforcement Learning for Calibrated Decisions*，未公开内部配方）与 Laya 开源配方（双向编码器 + `[MASK]` 决策头、零均值投影高斯扰动 + 严格适当评分规则 Log/Spherical/RPS + Soft CE + 独立校准集温度缩放），并对照 `NanoJev`（`Qwen3-0.6B`）、`JevBench`、`Jev-Mem` 与中文 ShareGPT 构造规范及诚实评测方法论（准确率地板、Brier/ECE、Risk-Coverage 与条件幸存者偏差警示）。
+- **本地可运行 PyTorch 验证脚本**：新增 `src/data/chapters/code/jev_system_one.py`（通过 `?raw` 单一来源引入正文）及 `scripts/verify_jev_demo.py`（`pnpm verify:jev`），实测复现 TypeSafe 置信度公式、Proper Score 最优性、Masked 选项前向与独立校准集 LBFGS 温度缩放。
+- **面试专区扩充 8 道综合整理真题**：覆盖 System One vs LLM-as-Judge、`Choice/Score/Noul` 置信度设计、ECE/Brier/温度缩放、约束解码与校准边界、高风险工具 Bayes 门控与注入防御、三类 RLCD 区分、Bradley-Terry RM vs Proper Scoring Rule，以及判断模型诚实评测防踩坑；全部新题已内嵌至对应章节小节末尾。
 - **面经融入章节正文**：学到某个知识点时，就在该小节末尾看到“面试会这样问”。每道题以紧凑的可折叠 `面经` 卡片内嵌展示：题目、公司 / 难度 / `高频` 标签，点击展开 `口述版` 答案，并带有跳转到 `/interview` 查看完整深入版、追问、踩坑与出处的链接；含“存疑与边界”的题目会在卡片内提示。
-- **全部 70 道题与 8 道手撕题均已映射到最贴切的小节**（新增 `src/data/interview/placement.ts`，复用既有 `SectionRef` 类型，章节锚点在编译期校验）。个别题目确实横跨两个知识点时（如 GQA 既属注意力也属 KV Cache）会出现在两处。
+- **全部既有面试题、新增 8 题与 8 道手撕题均已映射到最贴切的小节**（`src/data/interview/placement.ts`，复用既有 `SectionRef` 类型，章节锚点在编译期校验）。个别题目确实横跨两个知识点时（如 GQA 既属注意力也属 KV Cache）会出现在两处。
 - **全局开关**：章节页头新增“正文内嵌面经卡片”开关，选择记在本机 `localStorage`（`llm-pt-iv-inline-v1`），关闭后正文回到原有阅读流。
 - **章末“本章相关面经”**：每章末尾按小节列出本章全部相关题目与手撕题（不受开关影响），并显示本机“已看 x/y”进度；右侧目录新增入口。
 - **题目页回链**：`/interview` 的题目卡片与手撕代码页新增“在手册中出现的位置”，可一键回到对应小节。
@@ -18,8 +23,9 @@
 - 新增 `scripts/verify_interview_placement.mjs`（`pnpm verify:interview` 会连同手撕代码对拍一起运行）：校验每道题都有位置、位置真实存在、无多余键。
 
 ### 变更
-- `/interview` 题库页、筛选器与搜索保持不变；版本号升级至 `v0.3.0`。
-- 来源与出处规则不变：本次没有新增任何来源，卡片内展示的答案与题库页一致。
+- 第 9 章 `9.3` 补充 EAGLE-1/2/3 轻量草稿头工程说明，并在 `9.4` 补充通往第 10 章判断模型门控的跨章引用；升级 `RichText` 支持正文内嵌可跳转内部锚点与外部参考链接。
+- 依据 `datawhalechina/jev-cookbook` 的 CC BY-NC-SA 4.0 协议约束，第 10 章全部解释、寓言、动图与示例均为独立原创编写，并在章节页集中列明完整出处链接与存疑边界；新增的 8 道面试题来源统一如实标注为 `综合整理`。
+- `/interview` 题库页、筛选器与搜索保持同步扩展；版本号保持 `v0.3.0`。
 - 卡片在移动端使用更紧凑的间距，小节内超过 3 题时默认只显示前 3 题，其余折叠。
 
 ## [0.2.0] - 2026-12-02

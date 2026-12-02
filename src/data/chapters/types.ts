@@ -16,6 +16,10 @@ export type InteractiveId =
   | 'kv-cache'
   | 'paged-attention'
   | 'speculative-decoding'
+  | 'jev-primitives-vs-llm'
+  | 'jev-calibration-reliability'
+  | 'jev-gating-routing'
+  | 'jev-rlcd-training'
 
 export interface AlgorithmSpec {
   id: string

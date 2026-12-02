@@ -138,4 +138,56 @@ export const INFERENCE_QUESTIONS: InterviewQuestion[] = [
     related: ['inference#ch9-batching-paged-spec-quant'],
     uncertain: '两个项目迭代很快，任何具体的性能对比都与版本、模型和负载强相关；本题只描述机制差异，不给出性能数字。',
   },
+  {
+    id: 'q-system-one-vs-llm-judge',
+    topic: 'inference',
+    title: 'System One 判断模型（如 Jev / Laya）与生成式 LLM-as-Judge 有什么本质区别？各自适用什么边界？',
+    difficulty: '进阶',
+    sources: [],
+    spoken:
+      '核心区别在于契约与计算路径：传统 LLM-as-Judge 靠逐 Token 自回归生成文本或 JSON，需要做字符串解析与重试，Decode 阶段受限于 HBM 显存带宽；而 System One 模型（如商业模型 Jev 及开源复现 Laya / NanoJev）只接收共享 state 和类型化问题，在一次前向内直接输出绑定到候选集合的校准概率与置信度，生成 Token 数为 0，语法和枚举越界错误为 0%。边界也很清楚：路由、分诊、过滤、风险门控这类 1 秒直觉判别交给 System One；多步数学推理、写代码或开放规划仍然交给 System Two 生成模型。',
+    deep: [
+      '推理硬件角度：生成 80 个 JSON Token 要跑 1 次算力密集的 Prefill 加 79 次访存密集的 Decode（把全模型权重和 KV Cache 搬 79 遍）；而双向编码器加 `[MASK]` 槽位头（Laya）或单次读取受限候选 Token Logits（LitJev）只有单次前向，没有自回归拖尾。',
+      '隔离性差异：把 10 个子问题写进同一段生成 Prompt 时，前面文字的展开会暗中污染后面问题的判断；而 System One 契约要求同一次请求里的多个问题互相独立、互不进入上下文。',
+    ],
+    followups: ['能不能用 1 次 Prefill 读首步候选词 Logits 自己搭轻量裁判？', '候选项数量涨到上百个时 Laya 为什么会掉点？', '什么时候不该强行拆成 System One？'],
+    pitfalls: ['认为 Jev 内部结构已经开源公开（实际只有 API 契约公开，开源配方主要见 Laya / NanoJev）。', '让 System One 硬做长程多步规划推理。'],
+    related: ['jev-system-one#ch10-system-one-fable', 'jev-system-one#ch10-principles-comparison', 'inference#ch9-prefill-decode-kv'],
+    interactive: 'jev-primitives-vs-llm',
+    uncertain: 'TypeSafe 官方的 Jev 内部架构与参数规模未公开；上述机理对应 Laya / NanoJev / LitJev 等开源实现与公开文档契约。',
+  },
+  {
+    id: 'q-calibration-ece-brier',
+    topic: 'inference',
+    title: '模型 Top-1 准确率已经很高，为什么做门控时概率依然不可信？如何用 ECE、Brier 与温度缩放做校准？',
+    difficulty: '进阶',
+    sources: [],
+    spoken:
+      '现代深度模型在交叉熵训练下极易“高精度却过度自信”——真实只对 70% 的样本，口头分布却给到 0.95。只要业务要按概率做分层阈值拦截或 Bayes 最小期望损失决策，就必须校验校准度。方法是用独立留出的 calibration 切分画 Reliability Diagram（看分桶命中率是否贴近 $y=x$ 对角线），同时盯住 ECE（分桶期望校准误差）与严格适当评分规则 Brier Score，并拟合单一温度标量 $T$ 做 $\\mathrm{softmax}(z/T)$ 缩放。因为正温度缩放严格单调保序，Top-1 准确率会 100% 保持不变，却能把虚高的置信度压回真实频率。',
+    deep: [
+      'Brier Score 理论细节（Murphy 1973 分解）：$\\mathrm{BS} = \\text{Reliability} - \\text{Resolution} + \\text{Uncertainty}$。因此低 Brier 不等同于零校准误差，必须配合 Reliability Diagram 确认是否存在系统性偏高或偏低。',
+      '两个工程红线：① 温度 $T$ 绝不能在最终测试集上拟合或挑 checkpoint，必须单设隔离的 `calibration` 切分（如按 `source_group_id` 防对话泄漏）；② ECE 数值依赖分桶策略与样本数，汇报时必须固定分桶方式并给出样本规模。',
+    ],
+    followups: ['温度缩放能修复排序错误或“部分区间偏低部分偏高”的问题吗？', 'NLL 和 Brier 都属严格适当评分规则，行为有何差异？', '样本量很小时 ECE 为什么有偏？'],
+    pitfalls: ['用测试集挑最佳温度 $T$。', '把 Brier Score 当作纯校准误差指标而忽视 Resolution 项。'],
+    related: ['jev-system-one#ch10-primitives-calibration', 'jev-system-one#ch10-eval-sources'],
+    interactive: 'jev-calibration-reliability',
+  },
+  {
+    id: 'q-constrained-decoding-vs-calibration',
+    topic: 'inference',
+    title: '用了 XGrammar / Outlines 约束解码输出合法 JSON 后，模型吐出来的概率或置信度字段算“校准好”了吗？',
+    difficulty: '深入',
+    sources: [],
+    spoken:
+      '不算，语法合法与概率校准是两件完全不相干的事。约束解码的作用是在每步采样时用有限状态机掩码把违背 JSON Schema 的 Token Logit 设为 $-\\infty$，从而保证 100% 不报语法错误；但它无法校准两件事：第一，如果模型在文本里自己写出 `"confidence": 0.92`，这只是词表里自回归出来的数字文本，和真实准确率毫无严格映射；第二，掩码强行把非法路径概率截断重归一后，剩余合法路径的词元概率还可能产生局部扭曲。要得到可信概率，必须看受控选项上的 Logit 分布并经过适当评分规则训练与温度缩放校准。',
+    deep: [
+      '此外注意工程副作用：当用 Qwen3 这类 Thinking 模型配合结构化解码时，约束状态机只能在 `</think>` 出现后再激活，否则会扼杀思考过程。',
+      '若是明确可枚举的分类/布尔/打分门控，与其让大模型用约束解码硬吐 JSON 再读取口头置信度，不如用 System One 模型一次前向输出归一化概率或读取首步候选 Token Logits 并独立校准。',
+    ],
+    followups: ['约束解码下的“概率质量重归一”在什么结构下最扭曲？', '口头置信度与 Token Logprob 哪个更靠谱？', '何时仍需要约束解码而不是 System One？'],
+    pitfalls: ['把“JSON 解析零报错”误以为“决策结果可靠/概率已校准”。'],
+    related: ['inference#ch9-tool-parsing', 'jev-system-one#ch10-principles-comparison'],
+    interactive: 'jev-calibration-reliability',
+  },
 ]

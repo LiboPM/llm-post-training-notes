@@ -48,6 +48,12 @@ export type SectionRef =
   | 'inference#ch9-sampling-stop'
   | 'inference#ch9-batching-paged-spec-quant'
   | 'inference#ch9-tool-parsing'
+  | 'jev-system-one#ch10-system-one-fable'
+  | 'jev-system-one#ch10-primitives-calibration'
+  | 'jev-system-one#ch10-patterns-routing'
+  | 'jev-system-one#ch10-principles-comparison'
+  | 'jev-system-one#ch10-training-rlcd-laya'
+  | 'jev-system-one#ch10-eval-sources'
 
 export type SourceKind =
   | '亲历帖' // 作者自述的个人面经原帖（牛客 / CSDN / 网易号等）

@@ -163,4 +163,20 @@ export const PROJECT_QUESTIONS: InterviewQuestion[] = [
     pitfalls: ['只复述公众号观点；没有可验证的个人经验。'],
     related: ['rl-algorithms#ch6-overview-fable'],
   },
+  {
+    id: 'q-judge-eval-survivorship',
+    topic: 'project',
+    title: '评估判断模型或 LLM-as-Judge 时容易出现哪些“虚高”陷阱？除准确率外，一套诚实的评测方案还要报什么？',
+    difficulty: '深入',
+    sources: [],
+    spoken:
+      '最隐蔽的三大虚高陷阱是：① **条件幸存者偏差**：把 JSON 解析失败、空概率或超时触发预算熔断的题踢出分母后算出“100% 条件准确率”，必须同时公开整体有效覆盖 `n_scorable / N` 与不可计分明细；② **不报告多数类地板**：类别不平衡时 90% 准确率可能连全猜大类都打不过；③ **数据与校准泄漏**：同一段对话拆进训练和测试（缺 `source_group_id` 隔离），或在最终测试集上调过温度/阈值。诚实评测应齐报四个维度：准确率+地板对比、NLL/Brier/ECE 校准指标、Risk-Coverage 曲线，以及冷/热延迟（p50/p95）、Token 成本与选项顺序敏感性。',
+    deep: [
+      '实践佐证（jev-cookbook 231 题评估快照与 Laya 基准）：在 231 题评测中曾出现对照大模型在少数幸存题上显示 100% 正确而实际总覆盖极低的假象；而在多语言跨分布场景里，英语 Laya 模型甚至在 Khmer 语样本上给出 0.000 准确率与 0.952 高置信度的极端失效——提示必须做分桶切片与语种/域外检查。',
+      '如果使用多轮投票 LLM 造中文伪标签：务必标注 `needs_human_review`，仅把人工核定样本 promote 进正式金标验证与测试集。训练 reward 上涨并不代表 dev Soft CE 自动改善。',
+    ],
+    followups: ['如何用 `source_group_id` 防止多轮对话拆分泄漏？', '为什么还要测选项顺序调换后的翻转率？', '什么时候用条件准确率，什么时候必须看整体覆盖率？'],
+    pitfalls: ['在评测脚手架里偷偷加“失败自动重试 3 次”且不把首次失败计入成本与延迟。', '只在总体准确率上选模型，上线前不做校准集切分与分层审计。'],
+    related: ['jev-system-one#ch10-eval-sources', 'jev-system-one#ch10-training-rlcd-laya', 'sft-flow#ch2-eval-pitfalls'],
+  },
 ]

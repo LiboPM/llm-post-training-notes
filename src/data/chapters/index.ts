@@ -7,6 +7,7 @@ import { ch6RlAlgorithms } from './ch6-rl-algorithms'
 import { ch7HardwareCodesign } from './ch7-hardware-codesign'
 import { ch8QwenFolder } from './ch8-qwen-folder'
 import { ch9Inference } from './ch9-inference'
+import { ch10Eagle } from './ch10-eagle'
 import type { Chapter } from './types'
 
 export const CHAPTERS: Chapter[] = [
@@ -19,6 +20,7 @@ export const CHAPTERS: Chapter[] = [
   ch7HardwareCodesign,
   ch8QwenFolder,
   ch9Inference,
+  ch10Eagle,
 ]
 
 export function getChapterBySlug(slug: string): Chapter | undefined {

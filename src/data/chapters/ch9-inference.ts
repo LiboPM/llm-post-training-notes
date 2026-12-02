@@ -112,6 +112,14 @@ export const ch9Inference: Chapter = {
           description: '查看 Draft 小模型如何一次草拟 γ 步、Target 大模型单步并行验货并实现严格分布无损加速。',
         },
         {
+          type: 'callout',
+          tone: 'tip',
+          title: '延伸精读：第 10 章 EAGLE-1 / EAGLE-2 / EAGLE-3 专题全解',
+          body: [
+            '想深入了解为什么投机采样绝不会改变目标分布、Medusa / Hydra / Lookahead 与 EAGLE 的本质区别，以及 EAGLE-3 如何在 Qwen3 + vLLM / SGLang 落地训练与按 Batch Size 调优，请直接跳转阅读 [第 10 章：EAGLE 投机采样与草稿头全解](/chapter/eagle-speculative#ch10-sd-fable-basics)。',
+          ],
+        },
+        {
           type: 'table',
           title: '推理量化方案对比（面向边缘车端与云端部署）',
           headers: ['量化方案', '权重 / 激活位宽', '核心思想', '典型加速/省显存效果与适用场景'],

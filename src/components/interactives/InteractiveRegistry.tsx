@@ -14,6 +14,10 @@ import { ChatTemplateRenderer } from './ChatTemplateRenderer'
 import { KvCacheAnim } from './KvCacheAnim'
 import { PagedAttentionAnim } from './PagedAttentionAnim'
 import { SpeculativeDecodingAnim } from './SpeculativeDecodingAnim'
+import { JevPrimitivesAnim } from './JevPrimitivesAnim'
+import { JevCalibrationAnim } from './JevCalibrationAnim'
+import { JevGatingRoutingAnim } from './JevGatingRoutingAnim'
+import { JevRlcdAnim } from './JevRlcdAnim'
 
 export function InteractiveEmbed({ id }: { id: InteractiveId }) {
   switch (id) {
@@ -47,5 +51,13 @@ export function InteractiveEmbed({ id }: { id: InteractiveId }) {
       return <PagedAttentionAnim />
     case 'speculative-decoding':
       return <SpeculativeDecodingAnim />
+    case 'jev-primitives-vs-llm':
+      return <JevPrimitivesAnim />
+    case 'jev-calibration-reliability':
+      return <JevCalibrationAnim />
+    case 'jev-gating-routing':
+      return <JevGatingRoutingAnim />
+    case 'jev-rlcd-training':
+      return <JevRlcdAnim />
   }
 }

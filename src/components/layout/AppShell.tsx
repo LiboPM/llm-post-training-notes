@@ -104,7 +104,7 @@ export function AppShell({ currentPath, onNavigate, children }: AppShellProps) {
           )}
         >
           <FlaskConical className="h-4 w-4 shrink-0" />
-          <span>交互动图与工程工具箱 (15)</span>
+          <span>交互动图与工程工具箱 (19)</span>
         </button>
 
         <button
@@ -137,7 +137,7 @@ export function AppShell({ currentPath, onNavigate, children }: AppShellProps) {
         )}
 
         <div className="pt-3 pb-1 px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-          九大核心章节 · 由浅入深
+          十大核心章节 · 由浅入深
         </div>
 
         {CHAPTERS.map((ch) => {
@@ -322,7 +322,7 @@ export function AppShell({ currentPath, onNavigate, children }: AppShellProps) {
             <Sparkles className="h-3.5 w-3.5 text-sky-500" />
             大模型后训练实战图解手册 v0.3.0 · 纯本地静态构建（KaTeX 与字体均已内嵌，无需外部 CDN）
           </span>
-          <span>覆盖 SFT / RLVR / GRPO / DAPO / GSPO · GPU &amp; 昇腾 NPU · Qwen2.5 / Qwen3 / Qwen-VL</span>
+          <span>覆盖 SFT / RLVR / GRPO / DAPO / GSPO · System One (Jev/Laya/RLCD) · GPU &amp; 昇腾 NPU · Qwen3/VL</span>
         </div>
       </footer>
 

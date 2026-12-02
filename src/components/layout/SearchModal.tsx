@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, BookOpen, Cpu, Search, Sparkles } from 'lucide-react'
+import { ArrowRight, BookOpen, BriefcaseBusiness, Cpu, Search, Sparkles, Terminal } from 'lucide-react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { CHAPTERS } from '@/data/chapters'
 import { RL_ALGORITHMS } from '@/data/rlAlgorithms'
+import { CODING_PROBLEMS, COMPANY_REPORTS, QUESTIONS, getTopicLabel, questionCompanies } from '@/data/interview'
 import { LevelBadge } from '@/components/content/LevelBadge'
 import type { DifficultyLevel } from '@/data/chapters/types'
 
 interface SearchItem {
   id: string
-  kind: 'chapter' | 'section' | 'algorithm' | 'interactive'
+  kind: 'chapter' | 'section' | 'algorithm' | 'interactive' | 'interview' | 'coding'
   title: string
   subtitle: string
   path: string
@@ -83,6 +84,37 @@ export function SearchModal({
         keywords: `${algo.name} ${algo.tagline} ${algo.whenToUse} ${algo.intuition}`,
       })
     }
+    for (const q of QUESTIONS) {
+      items.push({
+        id: `iv-${q.id}`,
+        kind: 'interview',
+        title: q.title,
+        subtitle: `面试题 · ${getTopicLabel(q.topic)} · ${questionCompanies(q).join(' / ')}`,
+        path: `/interview#${q.id}`,
+        level: q.difficulty,
+        keywords: `面试 面经 ${q.title} ${q.spoken} ${q.followups.join(' ')}`,
+      })
+    }
+    for (const p of CODING_PROBLEMS) {
+      items.push({
+        id: `code-${p.id}`,
+        kind: 'coding',
+        title: `手撕：${p.title}`,
+        subtitle: p.tagline,
+        path: `/interview/coding#${p.id}`,
+        keywords: `手撕 代码 面试 ${p.title} ${p.tagline} ${p.prompt}`,
+      })
+    }
+    for (const c of COMPANY_REPORTS) {
+      items.push({
+        id: `company-${c.slug}`,
+        kind: 'interview',
+        title: `${c.name}面经概览`,
+        subtitle: `整理自公开帖子 · ${c.teams.join('、')}`,
+        path: `/interview/company/${c.slug}`,
+        keywords: `面经 面试 ${c.name} ${c.tag} ${c.teams.join(' ')}`,
+      })
+    }
     return items
   }, [])
 
@@ -110,7 +142,7 @@ export function SearchModal({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索章节、公式、GRPO / DAPO / GSPO、Loss Masking、昇腾 CANN、Chat Template..."
+            placeholder="搜索章节、公式、面试题、手撕代码、GRPO / DAPO、Loss Masking、Chat Template..."
             className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100"
           />
           <kbd className="hidden rounded border border-slate-300 px-1.5 py-0.5 font-mono text-[10px] text-slate-400 sm:inline-block dark:border-slate-700">
@@ -129,7 +161,11 @@ export function SearchModal({
                   ? Sparkles
                   : item.kind === 'algorithm'
                     ? Cpu
-                    : BookOpen
+                    : item.kind === 'interview'
+                      ? BriefcaseBusiness
+                      : item.kind === 'coding'
+                        ? Terminal
+                        : BookOpen
               return (
                 <button
                   key={item.id}

@@ -19,6 +19,10 @@
   - ZeRO-1/2/3 & FSDP 显存分片、Ring All-Reduce 双阶段通信、SFT/RL 显存计算器（支持 910B/910C 与 NVIDIA 卡型）
   - Qwen 模型文件夹逐文件透视、`@huggingface/jinja` 驱动的 Qwen Chat Template 实时渲染与 Token 边界检查器
   - KV Cache 增长、PagedAttention 前缀共享、Speculative Decoding 投机采样验证
+- **面试专区（v0.2.0 新增）**：面向大模型算法 / 后训练岗的 **70 道面试题**，按 7 大主题分组，支持公司 / 难度 / 主题 / 高频筛选与全文检索；每题给出口述版与深入版答案、常见追问、踩坑点与回链章节。
+  - **出处可核**：题目来源于公开面经（牛客、知乎 / CSDN 博客、面经聚合站、公开 GitHub 题库），逐条登记链接与来源性质；无法对应到单篇原帖的标注为 `综合整理`，不编造来源。
+  - **手撕代码 8 道**：注意力（MHA/GQA）、RoPE、RMSNorm、带 loss mask 的交叉熵、Top-p 采样、KV Cache 解码、GRPO Loss、LoRA Linear，全部由 `scripts/verify_interview_code.py` 与 PyTorch 官方算子对拍校验。
+  - **公司面经概览**：字节 / 阿里 / 腾讯三家的轮次与考察重点整理，页面显著标注“整理自公开帖子，不代表官方流程”。
 - **录制演示友好**：默认白天（浅色）主题，可一键切换深色并记住你的选择、顶部`演示模式`（一键收起侧边栏聚焦主内容）、每组动图支持`演示大屏`弹窗与倍速控制。
 - **100% 本地资产构建**：使用 `@fontsource-variable/noto-sans-sc`、`@fontsource/inter`、`@fontsource/jetbrains-mono` 与 `katex` 本地打包，无任何 Google Fonts 或外部 CDN 运行时请求。
 
@@ -67,16 +71,26 @@ pnpm preview
 │   │   ├── interactives/           # 15 个交互动图与工程工具组件 + AnimationStage 控制器
 │   │   ├── layout/                 # AppShell、SearchModal (⌘K)、ThemeContext、ProgressContext
 │   │   └── ui/                     # 基于 Radix UI + Tailwind v4 的基础 UI 原语
+│   │   └── interview/              # 面试专区卡片组件（QuestionCard、SourceBadges）
 │   ├── data/
 │   │   ├── chapters/               # ch1 ~ ch9 结构化章节内容与类型定义
+│   │   ├── interview/              # 面试题库
+│   │   │   ├── questions/          # 按主题分文件的 70 道面试题
+│   │   │   ├── code/               # 8 道手撕题的 PyTorch 参考实现（.py 单一来源）
+│   │   │   ├── sources.ts          # 全部公开面经来源登记表
+│   │   │   ├── companies.ts        # 字节 / 阿里 / 腾讯面经概览
+│   │   │   ├── coding.ts           # 手撕题元数据（经由 ?raw 引入 .py 源码）
+│   │   │   └── types.ts            # 题库类型与章节链接的编译期校验
 │   │   ├── qwenTemplates.ts        # 真实 Qwen2.5 / Qwen3 Jinja 模板与座舱工具 Schema
 │   │   └── rlAlgorithms.ts         # 13 种 RL/对齐算法与三大范式结构化数据
-│   ├── pages/                      # HomePage、ChapterPage、LabsPage
+│   ├── pages/                      # HomePage、ChapterPage、LabsPage、Interview* 四页
 │   ├── App.tsx                     # 轻量客户端路由与全局上下文装配
 │   ├── index.css                   # Tailwind v4 主题变量与本地字体样式
 │   └── main.tsx                    # 本地字体与 KaTeX CSS 引入入口
+├── scripts/
+│   └── verify_interview_code.py    # 手撕代码与 PyTorch 官方算子对拍校验
 ├── CHANGELOG.md                    # Keep a Changelog 格式版本记录
-├── package.json                    # 版本 0.1.1
+├── package.json                    # 版本 0.2.0
 ├── vercel.json                     # Vercel SPA 路由 fallback 配置
 └── vite.config.ts                  # Vite + Tailwind CSS v4 + 路径别名配置
 ```
@@ -91,6 +105,19 @@ pnpm preview
 4. 运行 `pnpm build && pnpm lint` 确保类型、LaTeX 转义与语法检查通过。
 
 详细写作体例请查阅 [docs/content-guide.md](./docs/content-guide.md)。
+
+---
+
+## 如何新增一道面试题
+
+1. **先登记来源**：在 `src/data/interview/sources.ts` 中新增一条 `InterviewSource`，填写 `company`、`platform`、原始 `url`、页面上可见的日期原文（`dateNote`，牛客只显示“05-02”就照抄“05-02（未标年份）”）以及来源性质 `kind`（`亲历帖` / `聚合站整理` / `汇总统计` / `GitHub 题库` / `岗位描述`）。若该页面是另一条来源的转载，在 `DUPLICATE_OF` 中登记，避免虚高“高频”计数。
+2. **写题目**：在 `src/data/interview/questions/` 对应主题文件中追加一个 `InterviewQuestion`：
+   - `spoken` 是 30~60 秒能讲完的口述版，`deep` 是分段展开的深入版（支持 `$公式$`、`` `代码` ``、`**加粗**`，LaTeX 反斜杠需双写）。
+   - `sources` 填来源 id 数组；**没有确切出处就留空数组**，页面会自动显示“综合整理（无单一公开出处）”，**不要编造链接**。
+   - `related` 填 `章节 slug#小节 id`，类型 `SectionRef` 会在编译期校验链接是否存在；`interactive` 可复用现有动图，`codeRef` 可关联手撕题。
+   - 结论依版本 / 实现而异或学界尚无定论时，写入 `uncertain`，页面会渲染成独立的“存疑与边界”区块。
+3. **新增手撕题**：把参考实现写到 `src/data/interview/code/<name>.py`，在 `scripts/verify_interview_code.py` 中补一个与 PyTorch 官方算子对拍的检查，再到 `src/data/interview/coding.ts` 用 `?raw` 引入并补充考点、复杂度与追问。
+4. 运行 `pnpm build && pnpm lint`，以及 `python3 scripts/verify_interview_code.py`（需本地 PyTorch）确保全部通过。新题会自动进入筛选器、统计数字与 `⌘K` 搜索。
 
 ---
 

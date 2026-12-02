@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "verify:interview": "node scripts/verify_interview_placement.mjs && python3 scripts/verify_interview_code.py",
-    "verify:jev": "python3 scripts/verify_jev_demo.py",
+    "verify:jev": "python3 -B scripts/verify_jev_demo.py",
     "preview": "vite preview"
   },
   "dependencies": {

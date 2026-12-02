@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ThemeProvider } from '@/components/layout/ThemeContext'
 import { ProgressProvider } from '@/components/layout/ProgressContext'
+import { InterviewPrefsProvider } from '@/components/layout/InterviewPrefsContext'
 import { AppShell } from '@/components/layout/AppShell'
 import { HomePage } from '@/pages/HomePage'
 import { ChapterPage } from '@/pages/ChapterPage'
@@ -92,9 +93,11 @@ export function App() {
   return (
     <ThemeProvider>
       <ProgressProvider>
-        <AppShell currentPath={fullPath} onNavigate={navigate}>
-          {pageView}
-        </AppShell>
+        <InterviewPrefsProvider>
+          <AppShell currentPath={fullPath} onNavigate={navigate}>
+            {pageView}
+          </AppShell>
+        </InterviewPrefsProvider>
       </ProgressProvider>
     </ThemeProvider>
   )

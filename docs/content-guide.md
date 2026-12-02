@@ -70,7 +70,15 @@
 - 凡涉及版本差异（框架默认超参、算法变体细节）、论文尚无定论的结论，必须填写 `uncertain`，页面会渲染为独立的“存疑与边界”区块，并自动汇总到 `/interview/sources`。
 - 公司页（`companies.ts`）描述的轮次只反映所收集的样本，**必须在 `caveats` 中说明它不代表该公司的统一流程**。
 
-### 5.4 手撕代码（`code/*.py` + `coding.ts`）
+### 5.4 内嵌位置（`placement.ts`）
+
+- 面经会以折叠卡片的形式内嵌在章节小节末尾，位置由 `QUESTION_PLACEMENTS` / `CODING_PLACEMENTS` 决定；**每道题、每道手撕题都必须有位置**，`pnpm verify:interview` 会校验。
+- 选位置的原则：选“这道题**直接考**的那个小节”，而不是“沾边的小节”。通常 1 处；只有题目确实横跨两个知识点（例如 GQA 既在注意力，又在 KV Cache）才放 2 处，避免同一题在阅读流里反复出现。
+- `related`（题库页“相关阅读”）可以宽，`placement`（内嵌）要窄，二者不必一致。
+- 内嵌卡片只复用题库里已有的口述版与 `uncertain` 提示，**不得为内嵌单独写新答案或新增来源**；来源仍只在题库页展示并遵守 5.1 / 5.3。
+- 一个小节挂的题目较多时，卡片默认只显示前 3 道、其余折叠，尽量不要把同一小节堆得过满。
+
+### 5.5 手撕代码（`code/*.py` + `coding.ts`）
 
 - 参考实现写在独立 `.py` 文件中作为单一来源，`coding.ts` 通过 `?raw` 引入，避免页面代码与校验脚本不一致。
 - 每道题都要在 `scripts/verify_interview_code.py` 中增加**与 PyTorch 官方算子对拍**的断言（如 `F.scaled_dot_product_attention`、`F.cross_entropy(ignore_index=-100)`、`F.rms_norm`），不能只靠“看起来对”。

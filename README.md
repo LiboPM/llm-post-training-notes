@@ -23,6 +23,7 @@
   - **出处可核**：题目来源于公开面经（牛客、知乎 / CSDN 博客、面经聚合站、公开 GitHub 题库），逐条登记链接与来源性质；无法对应到单篇原帖的标注为 `综合整理`，不编造来源。
   - **手撕代码 8 道**：注意力（MHA/GQA）、RoPE、RMSNorm、带 loss mask 的交叉熵、Top-p 采样、KV Cache 解码、GRPO Loss、LoRA Linear，全部由 `scripts/verify_interview_code.py` 与 PyTorch 官方算子对拍校验。
   - **公司面经概览**：字节 / 阿里 / 腾讯三家的轮次与考察重点整理，页面显著标注“整理自公开帖子，不代表官方流程”。
+- **面经融入章节（v0.3.0）**：每个知识点小节末尾内嵌可折叠的“面经”卡片（题目 + 公司/难度/高频标签，点击看口述版，再跳转题库看深入版/追问/踩坑）；章末有“本章相关面经”清单与本机已看进度；页头开关可一键隐藏内嵌卡片（会被记住）；题库页可回到手册中的出处小节。
 - **录制演示友好**：默认白天（浅色）主题，可一键切换深色并记住你的选择、顶部`演示模式`（一键收起侧边栏聚焦主内容）、每组动图支持`演示大屏`弹窗与倍速控制。
 - **100% 本地资产构建**：使用 `@fontsource-variable/noto-sans-sc`、`@fontsource/inter`、`@fontsource/jetbrains-mono` 与 `katex` 本地打包，无任何 Google Fonts 或外部 CDN 运行时请求。
 
@@ -71,12 +72,13 @@ pnpm preview
 │   │   ├── interactives/           # 15 个交互动图与工程工具组件 + AnimationStage 控制器
 │   │   ├── layout/                 # AppShell、SearchModal (⌘K)、ThemeContext、ProgressContext
 │   │   └── ui/                     # 基于 Radix UI + Tailwind v4 的基础 UI 原语
-│   │   └── interview/              # 面试专区卡片组件（QuestionCard、SourceBadges）
+│   │   └── interview/              # 面试专区卡片组件（QuestionCard、SourceBadges、InlineInterview、ChapterInterviewList）
 │   ├── data/
 │   │   ├── chapters/               # ch1 ~ ch9 结构化章节内容与类型定义
 │   │   ├── interview/              # 面试题库
 │   │   │   ├── questions/          # 按主题分文件的 70 道面试题
 │   │   │   ├── code/               # 8 道手撕题的 PyTorch 参考实现（.py 单一来源）
+│   │   │   ├── placement.ts        # 题目 / 手撕题在章节小节中的内嵌位置
 │   │   │   ├── sources.ts          # 全部公开面经来源登记表
 │   │   │   ├── companies.ts        # 字节 / 阿里 / 腾讯面经概览
 │   │   │   ├── coding.ts           # 手撕题元数据（经由 ?raw 引入 .py 源码）
@@ -88,9 +90,10 @@ pnpm preview
 │   ├── index.css                   # Tailwind v4 主题变量与本地字体样式
 │   └── main.tsx                    # 本地字体与 KaTeX CSS 引入入口
 ├── scripts/
-│   └── verify_interview_code.py    # 手撕代码与 PyTorch 官方算子对拍校验
+│   ├── verify_interview_code.py    # 手撕代码与 PyTorch 官方算子对拍校验
+│   └── verify_interview_placement.mjs  # 面经内嵌位置表校验（题目全覆盖、锚点存在）
 ├── CHANGELOG.md                    # Keep a Changelog 格式版本记录
-├── package.json                    # 版本 0.2.0
+├── package.json                    # 版本 0.3.0
 ├── vercel.json                     # Vercel SPA 路由 fallback 配置
 └── vite.config.ts                  # Vite + Tailwind CSS v4 + 路径别名配置
 ```
@@ -117,7 +120,8 @@ pnpm preview
    - `related` 填 `章节 slug#小节 id`，类型 `SectionRef` 会在编译期校验链接是否存在；`interactive` 可复用现有动图，`codeRef` 可关联手撕题。
    - 结论依版本 / 实现而异或学界尚无定论时，写入 `uncertain`，页面会渲染成独立的“存疑与边界”区块。
 3. **新增手撕题**：把参考实现写到 `src/data/interview/code/<name>.py`，在 `scripts/verify_interview_code.py` 中补一个与 PyTorch 官方算子对拍的检查，再到 `src/data/interview/coding.ts` 用 `?raw` 引入并补充考点、复杂度与追问。
-4. 运行 `pnpm build && pnpm lint`，以及 `python3 scripts/verify_interview_code.py`（需本地 PyTorch）确保全部通过。新题会自动进入筛选器、统计数字与 `⌘K` 搜索。
+4. **决定它在手册里出现在哪**：在 `src/data/interview/placement.ts` 的 `QUESTION_PLACEMENTS` 中给新题 id 填 1 个（确实横跨两个知识点时才填 2 个）最贴切的 `章节 slug#小节 id`。`related` 是“扩展阅读”，可以宽；`placement` 是“这道题直接考的知识点”，要窄。手撕题同理填 `CODING_PLACEMENTS`。
+5. 运行 `pnpm build && pnpm lint && pnpm verify:interview`（手撕对拍需本地 PyTorch）确保全部通过。新题会自动进入筛选器、统计数字、`⌘K` 搜索、对应小节的内嵌卡片与章末清单。
 
 ---
 

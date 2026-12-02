@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowLeft, CheckCircle2, CornerDownRight, Link2, OctagonAlert, Terminal } from 'lucide-react'
 import { CodeBlock } from '@/components/content/CodeBlock'
 import { RichText } from '@/components/content/RichText'
 import { InteractiveEmbed } from '@/components/interactives/InteractiveRegistry'
 import { SourceList } from '@/components/interview/SourceBadges'
-import { CODING_PROBLEMS } from '@/data/interview'
+import { CODING_PROBLEMS, getCodingPlacements } from '@/data/interview'
+import { useInterviewPrefs } from '@/components/layout/InterviewPrefsContext'
 import { CHAPTERS } from '@/data/chapters'
 import { cn } from '@/lib/utils'
 
@@ -27,6 +28,11 @@ export function InterviewCodingPage({
     CODING_PROBLEMS.find((p) => p.id === initialId)?.id ?? CODING_PROBLEMS[0].id,
   )
   const active = CODING_PROBLEMS.find((p) => p.id === activeId) ?? CODING_PROBLEMS[0]
+  const { markViewed } = useInterviewPrefs()
+  useEffect(() => {
+    markViewed(`code:${active.id}`)
+  }, [active.id, markViewed])
+  const placements = getCodingPlacements(active.id)
 
   return (
     <div className="mx-auto max-w-5xl space-y-5 pb-14">
@@ -144,6 +150,22 @@ export function InterviewCodingPage({
             </ul>
           </div>
         </div>
+
+        {placements.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 dark:border-indigo-500/25 dark:bg-indigo-500/10">
+            <span className="text-xs font-bold text-indigo-800 dark:text-indigo-300">在手册中出现的位置</span>
+            {placements.map((ref) => (
+              <button
+                key={ref}
+                type="button"
+                onClick={() => onNavigate(`/chapter/${ref}`)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-[11px] font-medium text-indigo-700 transition hover:border-indigo-400 dark:border-indigo-500/30 dark:bg-slate-900 dark:text-indigo-300 cursor-pointer"
+              >
+                回到：{sectionLabel(ref)}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-2">
           {active.related.map((ref) => (

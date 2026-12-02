@@ -8,7 +8,8 @@ import { PROJECT_QUESTIONS } from './questions/project'
 import { SOURCES, SOURCE_MAP, DUPLICATE_OF } from './sources'
 import { CODING_PROBLEMS } from './coding'
 import { COMPANY_REPORTS } from './companies'
-import type { CompanyTag, InterviewQuestion, TopicId } from './types'
+import { CODING_PLACEMENTS, QUESTION_PLACEMENTS } from './placement'
+import type { CodingId, CodingProblem, CompanyTag, InterviewQuestion, SectionRef, TopicId } from './types'
 
 export const TOPICS: { id: TopicId; label: string; blurb: string }[] = [
   { id: 'basics', label: '基础 / Transformer', blurb: 'Attention、RoPE、RMSNorm、GQA、MoE 与结构对比' },
@@ -64,5 +65,57 @@ export function getTopicLabel(topic: TopicId): string {
   return TOPICS.find((t) => t.id === topic)?.label ?? topic
 }
 
+export interface SectionInlineItems {
+  questions: InterviewQuestion[]
+  coding: CodingProblem[]
+}
+
+const SECTION_INDEX: Map<string, SectionInlineItems> = (() => {
+  const map = new Map<string, SectionInlineItems>()
+  const bucket = (ref: SectionRef) => {
+    let b = map.get(ref)
+    if (!b) {
+      b = { questions: [], coding: [] }
+      map.set(ref, b)
+    }
+    return b
+  }
+  for (const q of QUESTIONS) for (const ref of QUESTION_PLACEMENTS[q.id] ?? []) bucket(ref).questions.push(q)
+  for (const p of CODING_PROBLEMS) for (const ref of CODING_PLACEMENTS[p.id] ?? []) bucket(ref).coding.push(p)
+  return map
+})()
+
+const EMPTY_ITEMS: SectionInlineItems = { questions: [], coding: [] }
+
+/** 某小节末尾要内嵌展示的面经（题目 + 手撕题）。 */
+export function getInlineItemsForSection(chapterSlug: string, sectionId: string): SectionInlineItems {
+  return SECTION_INDEX.get(`${chapterSlug}#${sectionId}`) ?? EMPTY_ITEMS
+}
+
+/** 某一章所有内嵌面经（按小节分组，去重后的题目 id 列表用于进度统计）。 */
+export function getChapterInterviewItems(chapterSlug: string) {
+  const sections: { sectionId: string; items: SectionInlineItems }[] = []
+  const questionIds = new Set<string>()
+  const codingIds = new Set<string>()
+  for (const [ref, items] of SECTION_INDEX) {
+    const [slug, sectionId] = ref.split('#')
+    if (slug !== chapterSlug) continue
+    sections.push({ sectionId, items })
+    items.questions.forEach((q) => questionIds.add(q.id))
+    items.coding.forEach((c) => codingIds.add(c.id))
+  }
+  return { sections, questionIds: [...questionIds], codingIds: [...codingIds] }
+}
+
+/** 题目在手册中出现的位置（用于题目页“回到手册”链接）。 */
+export function getQuestionPlacements(id: string): SectionRef[] {
+  return QUESTION_PLACEMENTS[id] ?? []
+}
+
+export function getCodingPlacements(id: CodingId): SectionRef[] {
+  return CODING_PLACEMENTS[id] ?? []
+}
+
+export { QUESTION_PLACEMENTS, CODING_PLACEMENTS }
 export { SOURCES, SOURCE_MAP, DUPLICATE_OF, CODING_PROBLEMS, COMPANY_REPORTS }
 export * from './types'

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowRight,
   ChevronDown,
@@ -14,7 +14,8 @@ import {
 import { RichText } from '@/components/content/RichText'
 import { LevelBadge } from '@/components/content/LevelBadge'
 import { InteractiveEmbed } from '@/components/interactives/InteractiveRegistry'
-import { CODING_PROBLEMS, getTopicLabel, isHighFrequency, questionCompanies } from '@/data/interview'
+import { CODING_PROBLEMS, getQuestionPlacements, getTopicLabel, isHighFrequency, questionCompanies } from '@/data/interview'
+import { useInterviewPrefs } from '@/components/layout/InterviewPrefsContext'
 import type { InterviewQuestion } from '@/data/interview'
 import { CHAPTERS } from '@/data/chapters'
 import { cn } from '@/lib/utils'
@@ -38,6 +39,11 @@ export function QuestionCard({
   onNavigate: (path: string) => void
 }) {
   const [open, setOpen] = useState(defaultOpen)
+  const { markViewed } = useInterviewPrefs()
+  useEffect(() => {
+    if (open) markViewed(question.id)
+  }, [open, markViewed, question.id])
+  const placements = getQuestionPlacements(question.id)
   const [showAnim, setShowAnim] = useState(false)
   const companies = questionCompanies(question)
   const hot = isHighFrequency(question)
@@ -187,6 +193,23 @@ export function QuestionCard({
           {showAnim && question.interactive && (
             <div className="pt-1">
               <InteractiveEmbed id={question.interactive} />
+            </div>
+          )}
+
+          {placements.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 dark:border-indigo-500/25 dark:bg-indigo-500/10">
+              <span className="text-xs font-bold text-indigo-800 dark:text-indigo-300">在手册中出现的位置</span>
+              {placements.map((ref) => (
+                <button
+                  key={ref}
+                  type="button"
+                  onClick={() => onNavigate(`/chapter/${ref}`)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-[11px] font-medium text-indigo-700 transition hover:border-indigo-400 dark:border-indigo-500/30 dark:bg-slate-900 dark:text-indigo-300 cursor-pointer"
+                >
+                  回到：{sectionLabel(ref)}
+                  <ArrowRight className="h-3 w-3" />
+                </button>
+              ))}
             </div>
           )}
 

@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Circle,
   Clock,
+  BriefcaseBusiness,
   Layers,
   ListChecks,
 } from 'lucide-react'
@@ -16,6 +17,10 @@ import { LevelBadge } from '@/components/content/LevelBadge'
 import { ChapterBlocksRenderer } from '@/components/content/ChapterRenderer'
 import { RichText } from '@/components/content/RichText'
 import { useProgress } from '@/components/layout/ProgressContext'
+import { useInterviewPrefs } from '@/components/layout/InterviewPrefsContext'
+import { InlineInterviewCards } from '@/components/interview/InlineInterview'
+import { ChapterInterviewList } from '@/components/interview/ChapterInterviewList'
+import { getChapterInterviewItems } from '@/data/interview'
 import { useTheme } from '@/components/layout/ThemeContext'
 import { cn } from '@/lib/utils'
 
@@ -29,6 +34,11 @@ export function ChapterPage({
   const [levelFilter, setLevelFilter] = useState<'全部' | DifficultyLevel>('全部')
   const { isCompleted, toggleSection, markChapterCompleted, getChapterRatio } = useProgress()
   const { focusMode } = useTheme()
+  const { showInline, toggleInline } = useInterviewPrefs()
+  const interviewCount = (() => {
+    const it = getChapterInterviewItems(chapter.slug)
+    return it.questionIds.length + it.codingIds.length
+  })()
 
   const idx = CHAPTERS.findIndex((c) => c.id === chapter.id)
   const prevChapter = idx > 0 ? CHAPTERS[idx - 1] : null
@@ -137,6 +147,38 @@ export function ChapterPage({
               ))}
             </div>
           </div>
+
+          {interviewCount > 0 && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-3 dark:border-slate-800">
+              <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                <BriefcaseBusiness className="h-3.5 w-3.5 text-indigo-500" />
+                <span className="font-semibold">正文内嵌面经卡片：</span>
+                <span className="text-slate-500 dark:text-slate-400">本章 {interviewCount} 题</span>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={showInline}
+                onClick={toggleInline}
+                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pr-3 pl-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 cursor-pointer"
+              >
+                <span
+                  className={cn(
+                    'relative h-4 w-7 rounded-full transition',
+                    showInline ? 'bg-indigo-500' : 'bg-slate-300 dark:bg-slate-700',
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all',
+                      showInline ? 'left-3.5' : 'left-0.5',
+                    )}
+                  />
+                </span>
+                {showInline ? '已显示' : '已隐藏'}
+              </button>
+            </div>
+          )}
         </header>
 
         {/* Sections */}
@@ -192,10 +234,13 @@ export function ChapterPage({
                 </div>
 
                 <ChapterBlocksRenderer blocks={sec.blocks} />
+                <InlineInterviewCards chapterSlug={chapter.slug} sectionId={sec.id} onNavigate={onNavigate} />
               </section>
             )
           })
         )}
+
+        <ChapterInterviewList chapter={chapter} onNavigate={onNavigate} />
 
         {/* Bottom Prev / Next Chapter Navigation */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-2">
@@ -262,6 +307,16 @@ export function ChapterPage({
                   </button>
                 )
               })}
+              {interviewCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate(`/chapter/${chapter.slug}#chapter-interview`)}
+                  className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-500/10 cursor-pointer"
+                >
+                  <BriefcaseBusiness className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span className="leading-snug">本章相关面经（{interviewCount}）</span>
+                </button>
+              )}
             </div>
           </div>
         </aside>

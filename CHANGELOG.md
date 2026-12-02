@@ -9,8 +9,14 @@
 ## [0.3.0] - 2026-12-02
 
 ### 新增
+- **新增第 10 章《EAGLE 投机采样与草稿头全解》（`src/data/chapters/ch10-eagle.ts`）**：
+  - 按 `入门` / `进阶` / `深入` 编排 5 大核心小节（10.1–10.5），以“老主编审书稿与快嘴助教”寓言开篇，完整覆盖 Speculative Decoding 无损拒绝采样与加速比公式（Leviathan et al. 2022 / Chen et al. 2023）、Medusa / Lookahead / Hydra 横向对比、EAGLE-1 特征级自回归与错位 Token 嵌入（`arXiv:2401.15077`）、EAGLE-2 上下文感知动态草稿树与 Tree Attention（`arXiv:2406.16858`）、EAGLE-3 去特征回归损失 + 三层融合 + Training-Time Test（TTT）+ `d2t`/`t2d` 词表压缩（`arXiv:2503.01840`），以及 HASS、GRIFFIN、GTO、VSD 与 SpecForge 等 2024–2026 前沿进展与诚实边界标注。
+  - **端到端 Qwen3 训练与生产部署指南**：提供 SpecForge（`qwen3-8b-eagle3.yaml`）与 SafeAILab/EAGLE 的数据重生成、超参、词表映射防踩坑流程，vLLM / vLLM-Ascend 与 SGLang 完整启动命令对照，以及基于 Roofline 模型的 Batch Size 并发缩放规律与车端低并发批注。
+  - **新增 4 组交互动图**（全站动图总计 19 组，均已接入实验室、目录与 `⌘K` 搜索）：无损拒绝采样与残差重采样、EAGLE-1 特征级+错位 Token、EAGLE-2 动态草稿树与 Tree Attention 掩码、EAGLE-3 多层融合与 TTT 训练。
+  - **可运行校验的 PyTorch 代码**：新增 `src/data/chapters/code/eagle_step.py` 与 `scripts/verify_eagle_step.py`（`pnpm verify:eagle`），实测校验 EAGLE-1/EAGLE-3 TTT 训练步收敛、冻结权重梯度隔离、Tree Attention 祖先掩码隔离及拒绝采样 TV 分布无损性。
+  - **新增 8 道 EAGLE 专项面试题**（全站题库扩充至 78 题）：涵盖拒绝采样数学证明、Medusa/Hydra/Lookahead 对比、特征+错位 Token 原理、动态树与 Tree Attention、EAGLE-3 TTT 与多层融合、Qwen3 `d2t` 词表压缩、Batch Size 缩放倒挂及 HASS/GRIFFIN/GTO 对比，全部标注为 `综合整理` 并映射至第 10 章小节，同时在第 9 章 9.3 节与 `q-speculative` 补充双向回链。
 - **面经融入章节正文**：学到某个知识点时，就在该小节末尾看到“面试会这样问”。每道题以紧凑的可折叠 `面经` 卡片内嵌展示：题目、公司 / 难度 / `高频` 标签，点击展开 `口述版` 答案，并带有跳转到 `/interview` 查看完整深入版、追问、踩坑与出处的链接；含“存疑与边界”的题目会在卡片内提示。
-- **全部 70 道题与 8 道手撕题均已映射到最贴切的小节**（新增 `src/data/interview/placement.ts`，复用既有 `SectionRef` 类型，章节锚点在编译期校验）。个别题目确实横跨两个知识点时（如 GQA 既属注意力也属 KV Cache）会出现在两处。
+- **全部 78 道题与 8 道手撕题均已映射到最贴切的小节**（新增 `src/data/interview/placement.ts`，复用既有 `SectionRef` 类型，章节锚点在编译期校验）。个别题目确实横跨两个知识点时（如 GQA 既属注意力也属 KV Cache，投机采样基础衔接第 9/10 章）会出现在两处。
 - **全局开关**：章节页头新增“正文内嵌面经卡片”开关，选择记在本机 `localStorage`（`llm-pt-iv-inline-v1`），关闭后正文回到原有阅读流。
 - **章末“本章相关面经”**：每章末尾按小节列出本章全部相关题目与手撕题（不受开关影响），并显示本机“已看 x/y”进度；右侧目录新增入口。
 - **题目页回链**：`/interview` 的题目卡片与手撕代码页新增“在手册中出现的位置”，可一键回到对应小节。
@@ -18,9 +24,9 @@
 - 新增 `scripts/verify_interview_placement.mjs`（`pnpm verify:interview` 会连同手撕代码对拍一起运行）：校验每道题都有位置、位置真实存在、无多余键。
 
 ### 变更
-- `/interview` 题库页、筛选器与搜索保持不变；版本号升级至 `v0.3.0`。
-- 来源与出处规则不变：本次没有新增任何来源，卡片内展示的答案与题库页一致。
-- 卡片在移动端使用更紧凑的间距，小节内超过 3 题时默认只显示前 3 题，其余折叠。
+- 全站扩展为 **10 大章节 + 19 组交互动图/工具 + 78 道面试题**，更新首页路线图第三阶段（Ch 7–10）、侧边栏目录与 `RichText` 行内链接渲染能力（支持章节跨跳与原始 arXiv 外链）。
+- `/interview` 题库页、筛选器与搜索同步收录新增题目；版本号保持 `v0.3.0`。
+- 来源与出处规则不变：本次新增的 8 道 EAGLE 面试题统一标注为 `综合整理（无单一公开出处）`，章节技术细节均绑定原始 arXiv / 官方代码与文档链接；卡片在移动端使用更紧凑的间距，小节内超过 3 题时默认只显示前 3 题，其余折叠。
 
 ## [0.2.0] - 2026-12-02
 

@@ -59,4 +59,59 @@ export const INFRA_QUESTIONS: InterviewQuestion[] = [
     uncertain:
       'FP8 训练等更低精度方案依赖具体框架与硬件支持，细节变化快，本题未展开。',
   },
+  {
+    id: 'infra-dp-tp-pp',
+    topic: 'infra',
+    title: '数据并行、张量并行、流水线并行分别切什么？怎么组合？',
+    difficulty: '进阶',
+    sources: ['x-zero-3d'],
+    spoken:
+      '数据并行切的是 batch，每张卡存完整模型、算不同样本，再 all-reduce 梯度；张量并行切的是单层内部的矩阵，一层的计算由多张卡合作完成，每层前向都要通信，所以只适合放在通信最快的那一组卡内；流水线并行按层切成若干 stage，不同 stage 之间只传激活，通信量小但会出现气泡。实际大模型训练通常三者叠加：机内张量并行、跨机流水线并行，最外层数据并行，再加 ZeRO 切优化器状态。',
+    deep: [
+      '**张量并行（TP）**：以 MLP 为例，第一层权重按列切、第二层按行切，这样中间激活不用通信，只在第二层输出做一次 all-reduce；注意力层按头切分，每张卡算一部分头。每个 Transformer 层前向 2 次、反向 2 次 all-reduce，通信频繁且在关键路径上，所以 TP 组一般不跨节点。',
+      '**流水线并行（PP）**：把层分成 $p$ 段，stage 之间点对点传激活。朴素调度的气泡率约 $(p-1)/(m+p-1)$，$m$ 是 micro-batch 数，所以要把 micro-batch 切多一些；1F1B 调度在稳态下交替做一次前向一次反向，把各 stage 需要缓存的激活从 $p$ 份降到约 1 份。',
+      '**组合经验**：TP 受限于单层可切分度与通信带宽，通常只在节点内使用；PP 的段数受气泡与显存平衡约束；剩余并行度交给 DP/ZeRO。总并行度 = TP × PP × DP，必须整除可用卡数。',
+      '**序列/上下文并行**：长序列时激活与注意力开销随 $L$ 增长，可按序列维再切一刀，与 TP 正交，常用于长上下文训练。',
+    ],
+    followups: [
+      '为什么张量并行一般不跨节点？',
+      '流水线气泡怎么算？增大 micro-batch 数有什么副作用？',
+      'TP=8、PP=4、DP=4 时总共需要多少张卡？global batch 怎么推？',
+      'MoE 的专家并行和这三种并行是什么关系？',
+    ],
+    pitfalls: [
+      '说“张量并行就是把模型按层切”——那是流水线并行。',
+      '忽略并行度相乘必须整除卡数，面试现场算错总卡数。',
+      '以为增大 micro-batch 数没有代价：会增加需要缓存的激活与调度开销。',
+    ],
+    related: ['hardware-codesign#ch7-parallel-zero-collectives', 'hardware-codesign#ch7-hbm-sram-fable'],
+    interactive: 'zero-sharding',
+  },
+  {
+    id: 'infra-allreduce',
+    topic: 'infra',
+    title: 'All-Reduce 是怎么实现的？Ring All-Reduce 的通信量是多少？',
+    difficulty: '进阶',
+    sources: [],
+    spoken:
+      'All-Reduce 可以拆成 reduce-scatter 加 all-gather 两步。Ring 实现把每张卡的数据切成 N 份排成环，先走 N-1 步 reduce-scatter，每卡得到一个完整归约好的分片，再走 N-1 步 all-gather 把分片传遍全环。每张卡收发的数据量都是 $2(N-1)/N \\cdot S$，与卡数几乎无关，这就是它能扩展的原因；代价是延迟随 N 线性增长。',
+    deep: [
+      '**常用集合通信原语**：broadcast、reduce、all-reduce、reduce-scatter、all-gather、all-to-all。ZeRO 用 reduce-scatter + all-gather，张量并行用 all-reduce，MoE 的 token 路由用 all-to-all。',
+      '**算法选择**：小消息用延迟更低的树形 / halving-doubling 算法，大消息用带宽最优的 ring；NCCL 等库会按消息大小和拓扑自动选择。',
+      '**梯度通信优化**：按桶（bucket）聚合小张量减少启动次数；反向过程中边算边通信（overlap）把通信藏在计算后面；梯度累积可以把通信频率降到每 $k$ 个 micro-batch 一次。',
+      '**同步语义**：集合通信要求所有 rank 以相同顺序调用，否则死锁。训练卡住时常见原因就是某个 rank 走了不同分支（例如只有部分 rank 触发了日志里的 early return）。',
+    ],
+    followups: [
+      '梯度累积为什么能减少通信？会改变等价 batch size 吗？',
+      '为什么 all-to-all 是 MoE 的瓶颈？',
+      '通信和计算 overlap 的前提是什么？',
+    ],
+    pitfalls: [
+      '说 ring all-reduce 的通信量是 $N\\cdot S$——每卡通信量其实接近 $2S$，与 $N$ 几乎无关。',
+      '忘了 all-reduce 是同步点：有一张慢卡（straggler）全组都会等它。',
+      '在部分 rank 上条件性地跳过通信调用，导致训练挂死。',
+    ],
+    related: ['hardware-codesign#ch7-parallel-zero-collectives'],
+    interactive: 'ring-all-reduce',
+  },
 ]

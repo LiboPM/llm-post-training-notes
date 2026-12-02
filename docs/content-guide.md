@@ -61,7 +61,7 @@
 - `deep`（深入版）：分段展开，每段一个论点，必要时给 KaTeX 公式。**`.ts` 字符串中的 LaTeX 反斜杠一律双写**（`\\Psi`、`\\frac{a}{b}`）。
 - `followups` / `pitfalls`：写真正会被追着问的点与真实会踩的坑，不要凑数。
 - `related`：类型为 `SectionRef`，形如 `hardware-codesign#ch7-memory-calculator`，由 TypeScript 在编译期校验，避免产生死链。
-- `interactive` / `codeRef`：尽量复用既有的 15 组动图与 8 道手撕题，不要为单题新造组件。
+- `interactive` / `codeRef`：尽量复用既有的 19 组动图与 8 道手撕题，不要为单题新造组件。
 
 ### 5.3 出处与存疑的红线
 

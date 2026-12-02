@@ -1,25 +1,26 @@
 # 大模型后训练实战图解手册（LLM Post-Training Atlas）
 
-面向大模型后训练算法与系统工程师的**全中文交互式学习网站**，覆盖从 Token / Attention 筑基、SFT 端到端工程与原理、RL 闭环与 13 种前沿对齐算法（PPO / DPO 家族 / GRPO / DAPO / Dr.GRPO / GSPO / RLOO / REINFORCE++ / ReMax），到 GPU / 华为昇腾 NPU 软硬结合、Qwen2.5/Qwen3/Qwen-VL 目录逐文件解析及 vLLM 推理全细节。
+面向大模型后训练算法与系统工程师的**全中文交互式学习网站**，覆盖从 Token / Attention 筑基、SFT 端到端工程与原理、RL 闭环与 13 种前沿对齐算法（PPO / DPO 家族 / GRPO / DAPO / Dr.GRPO / GSPO / RLOO / REINFORCE++ / ReMax），到 GPU / 华为昇腾 NPU 软硬结合、Qwen2.5/Qwen3/Qwen-VL 目录逐文件解析、vLLM 推理全细节，以及 System One 判断模型（Jev / Laya / NanoJev / RLCD 与概率校准）。
 
-本项目在设计时同时兼顾**深度学习查阅**与**技术短视频录制演示**：抽象概念配有**寓言故事导读**，内置 **15 组可步进/暂停/大屏展开的交互动图与工程工具**，并且全部字体与 KaTeX 资产均在本地打包，**中国大陆无 VPN 环境可流畅访问**。
+本项目在设计时同时兼顾**深度学习查阅**与**技术短视频录制演示**：抽象概念配有**寓言故事导读**，内置 **19 组可步进/暂停/大屏展开的交互动图与工程工具**，并且全部字体与 KaTeX 资产均在本地打包，**中国大陆无 VPN 环境可流畅访问**。
 
 ---
 
 ## 核心特性
 
-- **9 大章节 · 三层渐进难度**：每章均按 `入门` / `进阶` / `深入` 分层编排，支持按难度筛选与学习进度本地追踪（`localStorage`）。
+- **10 大章节 · 三层渐进难度**：每章均按 `入门` / `进阶` / `深入` 分层编排，支持按难度筛选与学习进度本地追踪（`localStorage`）。
 - **寓言先行 + 数学推导 + 工程落地**：
   - 针对车端多模态座舱 Tool-Calling、Qwen2.5 / Qwen3 / Qwen2.5-VL 与华为 ModelArts / 昇腾 NPU（CANN / HCCL / HCCS / MindSpeed / verl + vLLM-Ascend）提供实战批注。
   - 所有近期前沿论文超参或硬件 SKU 差异均给出诚实边界与存疑说明。
-- **15 组内嵌交互动图与工程沙盒**：
+- **19 组内嵌交互动图与工程沙盒**：
   - 注意力流动 & BPE 合并、SFT Loss Masking & Sequence Packing、Teacher Forcing 暴露偏差
   - verl/OpenRLHF 风格 RL 闭环（共卡 Sleep Mode / 分离异步）、PPO 裁剪曲率与梯度门控
   - GRPO / Dr.GRPO / DAPO 组内归一化动图、13 大 RL 算法对比筛选矩阵
   - ZeRO-1/2/3 & FSDP 显存分片、Ring All-Reduce 双阶段通信、SFT/RL 显存计算器（支持 910B/910C 与 NVIDIA 卡型）
   - Qwen 模型文件夹逐文件透视、`@huggingface/jinja` 驱动的 Qwen Chat Template 实时渲染与 Token 边界检查器
   - KV Cache 增长、PagedAttention 前缀共享、Speculative Decoding 投机采样验证
-- **面试专区（v0.2.0 新增）**：面向大模型算法 / 后训练岗的 **70 道面试题**，按 7 大主题分组，支持公司 / 难度 / 主题 / 高频筛选与全文检索；每题给出口述版与深入版答案、常见追问、踩坑点与回链章节。
+  - System One 原语（Choice / Score / Noul）、Reliability Diagram 温度缩放校准实验室、座舱“先判后调”门控防线、三类 RLCD 训练闭环对比
+- **面试专区（v0.2.0 新增，v0.3.0 扩展至 78 题）**：面向大模型算法 / 后训练岗的 **78 道面试题**，按 7 大主题分组，支持公司 / 难度 / 主题 / 高频筛选与全文检索；每题给出口述版与深入版答案、常见追问、踩坑点与回链章节。
   - **出处可核**：题目来源于公开面经（牛客、知乎 / CSDN 博客、面经聚合站、公开 GitHub 题库），逐条登记链接与来源性质；无法对应到单篇原帖的标注为 `综合整理`，不编造来源。
   - **手撕代码 8 道**：注意力（MHA/GQA）、RoPE、RMSNorm、带 loss mask 的交叉熵、Top-p 采样、KV Cache 解码、GRPO Loss、LoRA Linear，全部由 `scripts/verify_interview_code.py` 与 PyTorch 官方算子对拍校验。
   - **公司面经概览**：字节 / 阿里 / 腾讯三家的轮次与考察重点整理，页面显著标注“整理自公开帖子，不代表官方流程”。
@@ -69,14 +70,14 @@ pnpm preview
 ├── src/
 │   ├── components/
 │   │   ├── content/                # KaTeX、CodeBlock、FableCard、EngineeringNote、ChapterRenderer
-│   │   ├── interactives/           # 15 个交互动图与工程工具组件 + AnimationStage 控制器
+│   │   ├── interactives/           # 19 个交互动图与工程工具组件 + AnimationStage 控制器
 │   │   ├── layout/                 # AppShell、SearchModal (⌘K)、ThemeContext、ProgressContext
 │   │   └── ui/                     # 基于 Radix UI + Tailwind v4 的基础 UI 原语
 │   │   └── interview/              # 面试专区卡片组件（QuestionCard、SourceBadges、InlineInterview、ChapterInterviewList）
 │   ├── data/
-│   │   ├── chapters/               # ch1 ~ ch9 结构化章节内容与类型定义
+│   │   ├── chapters/               # ch1 ~ ch10 结构化章节内容与 code/ 可运行示例
 │   │   ├── interview/              # 面试题库
-│   │   │   ├── questions/          # 按主题分文件的 70 道面试题
+│   │   │   ├── questions/          # 按主题分文件的 78 道面试题
 │   │   │   ├── code/               # 8 道手撕题的 PyTorch 参考实现（.py 单一来源）
 │   │   │   ├── placement.ts        # 题目 / 手撕题在章节小节中的内嵌位置
 │   │   │   ├── sources.ts          # 全部公开面经来源登记表
@@ -91,7 +92,8 @@ pnpm preview
 │   └── main.tsx                    # 本地字体与 KaTeX CSS 引入入口
 ├── scripts/
 │   ├── verify_interview_code.py    # 手撕代码与 PyTorch 官方算子对拍校验
-│   └── verify_interview_placement.mjs  # 面经内嵌位置表校验（题目全覆盖、锚点存在）
+│   ├── verify_interview_placement.mjs  # 面经内嵌位置表校验（题目全覆盖、锚点存在）
+│   └── verify_jev_demo.py          # 第 10 章 Jev/Laya 概率校准与公式代码自检
 ├── CHANGELOG.md                    # Keep a Changelog 格式版本记录
 ├── package.json                    # 版本 0.3.0
 ├── vercel.json                     # Vercel SPA 路由 fallback 配置

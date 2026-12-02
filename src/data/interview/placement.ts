@@ -97,6 +97,16 @@ export const QUESTION_PLACEMENTS: Record<string, SectionRef[]> = {
   'q-vllm-sglang': ['inference#ch9-batching-paged-spec-quant'],
   'q-tool-parsing': ['inference#ch9-tool-parsing'],
   'q-agent-loop': ['inference#ch9-tool-parsing'],
+
+  // 第 10 章 Jev / System One 判断模型
+  'q-system-one-vs-llm-judge': ['jev-system-one#ch10-system-one-fable', 'jev-system-one#ch10-principles-comparison'],
+  'q-choice-score-noul-confidence': ['jev-system-one#ch10-primitives-calibration'],
+  'q-calibration-ece-brier': ['jev-system-one#ch10-primitives-calibration'],
+  'q-constrained-decoding-vs-calibration': ['inference#ch9-tool-parsing', 'jev-system-one#ch10-principles-comparison'],
+  'q-bayes-gating-tool-security': ['jev-system-one#ch10-patterns-routing'],
+  'q-rlcd-three-meanings': ['jev-system-one#ch10-training-rlcd-laya'],
+  'q-proper-scoring-vs-bt-rm': ['rl-flow#ch4-reward-design', 'jev-system-one#ch10-principles-comparison'],
+  'q-judge-eval-survivorship': ['jev-system-one#ch10-eval-sources'],
 }
 
 /** 手撕题同样内嵌到最贴近的小节；一题可出现在两处（例如 GQA 既属注意力也属 KV Cache）。 */

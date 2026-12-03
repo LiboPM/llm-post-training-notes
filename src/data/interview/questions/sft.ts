@@ -197,4 +197,74 @@ export const SFT_QUESTIONS: InterviewQuestion[] = [
     interactive: 'exposure-bias',
     uncertain: '原帖里出现的 “OPSD / OPD” 缩写，本站无法在公开资料中确认其唯一含义；上文按“on-policy 蒸馏”的通用理解作答，若面试官指某篇具体论文，请以论文定义为准。',
   },
+  {
+    id: 'q-lf-multiturn-loss-mask',
+    topic: 'sft',
+    title: 'LLaMA-Factory 多轮对话默认对哪几轮计算 loss？mask_history 与空 <think> 块有哪些细节？',
+    difficulty: '进阶',
+    sources: [],
+    spoken:
+      'LLaMA-Factory 的 `SupervisedDatasetProcessor` 默认对多轮对话中的**每一轮 `assistant` 回复（以及 `function_call`）都计算 loss**，只把 `system`、`user` 和 `<tool_response>`（`observation`）设为 `-100`。只有显式打开 `mask_history: true` 时，才会将对话倒序、仅监督最后一轮 `assistant`，同时丢弃历史轮次中的 `<think>...</think>` 思维链以节省预算。此外，使用 `qwen3` 模板且 `enable_thinking=True`（默认）时，即使回答没有思维过程，前置空 `<think>\\n\\n</think>\\n\\n` 也会被拼进 `response` 并计入 loss。',
+    deep: [
+      '以我们在 8×A800 集群使用 `Qwen3-0.6B` 对 `sharegpt` 两轮样例（总长 55 tokens）的实测为准：默认配置下两轮全部参与训练，监督 Token 数为 `26`；打开 `mask_history: true` 后第一轮回复连同思考块全部被 mask 且剥离历史 CoT，监督 Token 数降为 `11`。',
+      '而在单轮 `alpaca` 样例（`len=27`）上，`qwen3` 默认监督 `9` 个 Token（包含空思考块及 `<|im_end|>\\n`）；切为 `enable_thinking=False` 时空思考块被推入 `[MASKED]` 前缀，监督数降为 `5`；改用 `template: qwen3_nothink` 则彻底不插入空思考块（总长降至 `23`）。',
+      '注意 LLaMA-Factory 的 `Template._encode` 是对每条消息单独分词再拼接，而不是调用 HF 的 `apply_chat_template`；标签右移则完全交给 HF Causal LM 模型内部计算，Collator 不再预先移位。',
+    ],
+    followups: [
+      '`train_on_prompt: true` 适用于什么场景？开启后监督比例会发生什么变化？',
+      '为什么工具调用数据里 `observation`（`<tool_response>`）需要设为 `-100`？',
+    ],
+    pitfalls: [
+      '误以为多轮 SFT 默认像某些早年模板那样只训最后一轮。',
+      '忽略 `enable_thinking=True` 下无 CoT 样本的空 `<think>` 块依然消耗梯度，导致推理时“必先吐空 think 标签”或与 RL Prompt 格式不一致。',
+    ],
+    related: ['verl-llamafactory#ch11-lf-callchain-data', 'verl-llamafactory#ch11-lf-experiments-pitfalls', 'sft-flow#ch2-mask-packing'],
+    interactive: 'lf-data-pipeline',
+  },
+  {
+    id: 'q-lf-packing-vs-neat',
+    topic: 'sft',
+    title: 'LLaMA-Factory 中 packing 与 neat_packing 有何本质区别？为什么开 packing 后包长还是 cutoff_len？',
+    difficulty: '进阶',
+    sources: [],
+    spoken:
+      '只开 `packing: true` 时，框架会把多条短样本用贪心背包算法（`greedy_knapsack`）拼进一条序列并重置 `position_ids`，但 **`attention_mask` 依然是全 1**——也就是说后一条样本的自注意力能直接看到前一条无关样本的 KV（cross-sample contamination）。必须同时打开 **`neat_packing: true`**，框架才会在 `attention_mask` 中写入 `1, 2, 3...`（Pad 为 `0`）的子序列编号，再由 `SFTDataCollatorWith4DAttentionMask` 还原成 4D 块对角因果掩码实现彻底隔离。另外，源码 `data_args.py` 在开 packing 时会自动执行 `cutoff_len -= 1`，末尾再补 Pad 到 `cutoff_len + 1`，使最终送进模型的包长恰好等于用户配置的 `cutoff_len`。',
+    deep: [
+      '在集群离线实测中（`cutoff_len=256`，混合 `toy_alpaca + toy_sharegpt + toy_openai` 共 4 条样本），`PackedSupervisedDatasetProcessor` 先过滤掉单条超出上限的样本，再打包为 **2 条长度为 256** 的紧凑包，包尾填充 `<|endoftext|>`（label 为 `-100`），且两条包内的 `attention_mask` 唯一取值分别为 `[0, 1, 2, 3]` 与 `[0, 1, 2]`。',
+      '在多模态或某些尚未支持 4D 掩码的底层自定义注意力算子（或未适配的 FA2 变长路径）中，需要确认训练后端能正确消费 4D `attention_mask` 或 `cu_seqlens`。',
+    ],
+    followups: [
+      '`greedy_knapsack` 装箱前遇到单条长度大于 `cutoff_len` 的样本怎么处理？和截断策略一样吗？',
+      '如果不重设 `position_ids` 只做 4D 掩码隔离，会对 RoPE 产生什么副作用？',
+    ],
+    pitfalls: [
+      '只开 `packing: true` 却漏掉 `neat_packing: true`，导致不同无关对话之间互相串上下文。',
+      '以为开 packing 会把单条超长样本切块续接（实际 `PackedSupervisedDatasetProcessor` 会直接丢弃超过 `cutoff_len` 的单条样本）。',
+    ],
+    related: ['verl-llamafactory#ch11-lf-callchain-data', 'sft-flow#ch2-mask-packing'],
+    interactive: 'lf-data-pipeline',
+  },
+  {
+    id: 'q-lf-openai-export-pitfalls',
+    topic: 'sft',
+    title: 'LLaMA-Factory 使用 openai 格式及把 SFT 产物接给 verl 做 RL 前，有哪些高发隐蔽坑？',
+    difficulty: '进阶',
+    sources: [],
+    spoken:
+      '有四个集群已验证的高发坑：① **`openai` 格式漏写 `tags` 直接报 `KeyError: \'from\'`**，因为 `dataset_info.json` 里的 `role_tag/content_tag` 默认仍沿用 sharegpt 的 `from/value`；② **`OpenAIDatasetConverter` 在无 `tools` 时会自动往 `system` 里追加 `\\ndetailed thinking off`**，与 HF 原生 `apply_chat_template` 产生偏移，进而造成进入 RL 时 Prompt 分布漂移；③ **`bf16` 全参训练保存的是 FP32 主权重**（0.6B 模型 `model.safetensors` 占 `2.38 GB`），而 LoRA 合并导出（`llamafactory-cli export`）才是 BF16（`1.19 GB`）；④ 多卡运行依赖 `torchrun` 在 `PATH` 中，直接用绝对路径调用 `llamafactory-cli` 会抛 `FileNotFoundError`。',
+    deep: [
+      '此外要留意**适配器导出边界**：verl 的 `actor_rollout_ref.model.path` 应指向合并后的完整 HF 模型目录，并检查导出目录中 `chat_template.jinja`（如 Qwen3-0.6B 实测为 `4168` 字节）与 RL 采样时的 `apply_chat_template` 行为一致。',
+      '同时在 `dataset_info.json` 里如果数据存在 `system` 字段（如 `alpaca` 格式）却没有写进 `columns` 映射，LLaMA-Factory 会静默忽略该字段而不报错。',
+    ],
+    followups: [
+      '如何在 LLaMA-Factory 中只做 LoRA 训后合并，避免保存一份 2 倍体积的 FP32 全参 checkpoint？',
+      '为什么 `export` 出来的 `chat_template.jinja` 默认没有受训练期 `template: qwen3` 的覆盖影响？',
+    ],
+    pitfalls: [
+      '把只存有 `adapter_model.safetensors` 的 LoRA 输出目录当成完整底模路径传给 verl，未设置 adapter 配置导致加载报错或只训到零初始化权重。',
+      '在 `openai` 格式下未对照渲染后的首条样本打印日志，没发现多出了一行 `detailed thinking off`。',
+    ],
+    related: ['verl-llamafactory#ch11-fable-overview', 'verl-llamafactory#ch11-lf-experiments-pitfalls', 'qwen-folder#ch8-jinja-line-by-line'],
+    interactive: 'sft-rl-pipeline-bridge',
+  },
 ]

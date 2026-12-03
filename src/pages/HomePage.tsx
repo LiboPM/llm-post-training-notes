@@ -41,6 +41,12 @@ const STAGES = [
     slugs: ['jev-system-one'],
     accent: 'from-amber-500/15 to-emerald-500/10 border-amber-500/30',
   },
+  {
+    title: '第五阶段 · 两大工业框架端到端流水线实战 (Ch 11)',
+    desc: '贯通 LLaMA-Factory SFT 六层数据/导出与 verl v0.10.0 V1（TransferQueue / Hybrid Engine / GRPO）',
+    slugs: ['verl-llamafactory'],
+    accent: 'from-cyan-500/15 to-sky-500/10 border-cyan-500/30',
+  },
 ]
 
 const QUICK_LABS = [
@@ -72,6 +78,20 @@ const QUICK_LABS = [
     icon: Layers,
     badge: '第 10 章',
   },
+  {
+    title: 'LLaMA-Factory Mask 放大镜',
+    desc: '切换 qwen3 / nothink / mask_history / openai 与 neat_packing 核对实测 Token 掩码',
+    path: '/chapter/verl-llamafactory#ch11-lf-callchain-data',
+    icon: Terminal,
+    badge: '第 11 章',
+  },
+  {
+    title: 'verl V1 时序与 Hybrid 同步',
+    desc: '逐帧对照 _step_once 十步与 ≤0.9 旧版，拆解两阶段唤醒 CUDA IPC 同步',
+    path: '/chapter/verl-llamafactory#ch11-verl-step-loop',
+    icon: Cpu,
+    badge: '第 11 章',
+  },
 ]
 
 export function HomePage({ onNavigate }: { onNavigate: (path: string) => void }) {
@@ -89,7 +109,7 @@ export function HomePage({ onNavigate }: { onNavigate: (path: string) => void })
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300 bg-sky-100/80 px-3 py-1 text-xs font-semibold text-sky-800 dark:border-sky-400/40 dark:bg-sky-500/15 dark:text-sky-300">
               <Sparkles className="h-3.5 w-3.5" />
-              面向大模型后训练工程师 · 寓言直觉 + 硬核公式 + 19 组交互动图
+              面向大模型后训练工程师 · 寓言直觉 + 硬核公式 + 23 组交互动图
             </span>
             <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-100/80 px-3 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-400/35 dark:bg-emerald-500/15 dark:text-emerald-300">
               Qwen2.5 / Qwen3 / VL · GPU &amp; 昇腾 NPU
@@ -119,7 +139,7 @@ export function HomePage({ onNavigate }: { onNavigate: (path: string) => void })
               className="border-slate-300 bg-white/90 text-slate-800 hover:bg-white hover:text-slate-900 dark:border-slate-600 dark:bg-slate-800/80 dark:text-white dark:hover:bg-slate-700 dark:hover:text-white"
             >
               <FlaskConical className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-              直达 19 组交互动图实验室
+              直达 23 组交互动图实验室
             </Button>
             <Button
               size="lg"
@@ -162,11 +182,11 @@ export function HomePage({ onNavigate }: { onNavigate: (path: string) => void })
             </p>
           </div>
           <Button variant="ghost" size="sm" onClick={() => onNavigate('/labs')}>
-            查看全部 19 个实验室 <ArrowRight className="h-3.5 w-3.5" />
+            查看全部 23 个实验室 <ArrowRight className="h-3.5 w-3.5" />
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {QUICK_LABS.map((lab) => {
             const Icon = lab.icon
             return (
@@ -203,10 +223,10 @@ export function HomePage({ onNavigate }: { onNavigate: (path: string) => void })
       <section className="space-y-6">
         <div>
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            十章进阶学习路线图 (由浅入深)
+            十一章进阶学习路线图 (由浅入深)
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            建议按阶段循序推进；已有基础的工程师可直接切入第 6–8 章工具对比与 Qwen 源码剖析
+            建议按阶段循序推进；已有基础的工程师可直接切入第 6–8 章与第 11 章框架流水线实战
           </p>
         </div>
 

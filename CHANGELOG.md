@@ -6,6 +6,26 @@
 
 - 计划扩充：多轮 Agentic RL 环境沙盒模拟器、Qwen3-VL 视频时序 M-RoPE 交互示意图、章节小测验题库。
 
+## [0.4.0] - 2026-12-03
+
+### 新增
+- **第 11 章 · verl 与 LLaMA-Factory 训练全流程 Pipeline（`ch11-verl-llamafactory.ts`）**：按 `入门` / `进阶` / `深入` 三层编写，开篇原创寓言《中央标准烘焙工坊与夜间巡回竞技场》拆解 SFT 批产流水线与 RL 单控制器调度差异，并将两大框架串联为完整 `SFT → Export → Parquet → V1 RL` 跑道。
+  - **LLaMA-Factory SFT 端到端（基于 `c928c1c ≈ v0.9.5+15` 源码与 8×A800 集群实测 E1–E12）**：拆解 `cli.py → launcher.py`（单卡直调 vs 多卡 `torchrun` 自动拉起与 `PATH` 踩坑）→ `tuner.py`（5 个 dataclass 与 6 种 `stage`，不含 GRPO）→ `run_sft` 七步顺序；逐层剖析 `dataset_info.json` 与 6 层数据转换，覆盖 `qwen3` / `qwen3_nothink` / `qwen`、`enable_thinking` 对空 `<think>` 块计入 loss 的影响、多轮默认全轮监督与 `mask_history`、工具调用 `function_call`/`observation` 角色转换、`openai` 格式漏写 `tags` 抛 `KeyError: 'from'` 与自动注入 `detailed thinking off` 坑、`packing`（`cutoff_len -= 1`）与 `neat_packing` 4D 块对角隔离、Causal Shift 损失逐位一致性校验（`2.8965234756469727`）、全参 BF16 存 FP32 主权重（`2.38 GB`）与 LoRA 合并 `export`（`1.19 GB` + `4168 B` `chat_template.jinja`）。
+  - **verl RL 端到端（以 `v0.10.0` V1 为主线，附 `≤ v0.9` 旧版对照框）**：详解 `main_ppo` → `TaskRunnerV1`、`gsm8k/train.parquet` 与 `RLHFDataset`（`raw_prompt` 延迟分词与 `dummy_tensor` 占位）、Single-Controller `@register(dispatch_mode)` 与 `create_colocated_worker_cls`（`WorkerDict`、`Disabled critic`）、`PPOTrainer._step_once` 十步时序与 `TransferQueue` + `AgentLoop` 流式打分（`gsm8k` 严格规则与 `0.11.0.dev` `reward_score` 路径迁移）、旧版 `RayPPOTrainer.fit`（`DataProto` + `repeat(interleave=True)`）对照框、Hybrid Engine 移除 `FSDPVLLMShardingManager` 后通过 `sleep_replicas()` → 两阶段唤醒（先 `weights` 经 2048 MB 桶 CUDA IPC/ZMQ，再 `kv_cache`）及分离后端分支、`compute_grpo_outcome_advantage` 无偏 `torch.std(ddof=1)` 数值验证（`[+1.5, -0.5, -0.5, -0.5]` / `[+0.866, ...]` / 全同组零梯度）、`balance_batch` 均衡前后实证（极差 `10,552 → 8`），以及关键 Hydra Config 坑与 `r02_4node_pre8780.log` 真实日志指标精读。
+  - **严格实证分层矩阵**：全章明确标注【已验证（8×A800 集群）】、【推断（读源码未运行）】与【未验证 / 受限（含未上卡实跑 verl 在线训练、Megatron 后端、DeepSpeed/USE_V1，以及昇腾 NPU `HCCL`/`vLLM-Ascend`/`FRACTAL_NZ` 生态）】。
+- **4 组全新交互动图组件 + 第 4 章动图升级（全站扩充至 23 组）**：
+  - `SftRlPipelineBridgeAnim`（`sft-rl-pipeline-bridge`）：SFT → RL 端到端串联总图与 4 大衔接断口排查面板。
+  - `LfDataPipelineAnim`（`lf-data-pipeline`）：LLaMA-Factory 6 层流水线与 Mask / `neat_packing` 逐层放大镜（内嵌 E1/E2/E3/E5/E6/E8/E9 实测数据）。
+  - `VerlStepTimelineAnim`（`verl-step-timeline`）：verl v0.10.0 V1 `_step_once` 10 步时序与 ≤0.9 旧版对照、步耗时拆分及 `balance_batch` 前后对比。
+  - `HybridEngineReshardingAnim`（`hybrid-engine-resharding`）：`ActorRolloutRefWorker` 共卡两阶段唤醒 CUDA IPC/ZMQ 同步与分离部署后端对比示意。
+  - 全部新交互已接入 `InteractiveRegistry.tsx`、`LabsPage`（23 合 1 舞台）、`HomePage` 第五阶段路线图、侧边栏目录与 `⌘K` 全站检索。
+- **面试专区扩充 8 道框架与工程真题（全站扩充至 86 题）**：覆盖 LLaMA-Factory 多轮 Mask 与空 `<think>`、`packing` vs `neat_packing`、`openai` 与导出衔接坑、verl 重算 `old_log_prob` 原因、GRPO 零梯度与无偏 `std`、V1 vs 旧版 `RayPPOTrainer.fit`、Hybrid Engine 两阶段唤醒与 `ShardingManager` 演进、`balance_batch` 与优势计算隔离；来源全部如实标注为 `综合整理`（`sources: []`），并已映射内嵌到第 11 章对应小节末尾（`placement.ts`）。
+- **离线 CPU Python 验证脚本与单一代码源**：新增 `src/data/chapters/code/verl_lf_pipeline.py` 与 `scripts/verify_frameworks_demo.py`（`pnpm verify:frameworks`），可离线复现 Causal Shift 逐位一致性、`neat_packing` 4D 块对角零泄漏隔离、`DataProto.repeat(interleave)`、GRPO 无偏标准差 / Dr.GRPO 数值及 `get_seqlen_balanced_partitions` 等规模负载均衡。
+
+### 变更
+- 升级第 4 章 `4.3` 节交互组件 `RlLoopAnim`（`rl-loop`）至 10 步 V1 准确流程，并按源码与 8×A800 集群验证边界补充 `ch4-infra-verl` 中关于昇腾 `MindSpeed-RL` / `vLLM-Ascend` 未实测及 `checkpoint_engine` v0.10.0 默认值的交叉说明。
+- 更新 `HomePage`、`LabsPage`、`AppShell`、`SearchModal`、`README.md` 与 `docs/content-guide.md`（补充“已验证 / 推断 / 未验证”写作红线）；版本号升级至 `0.4.0`。
+
 ## [0.3.0] - 2026-12-02
 
 ### 新增

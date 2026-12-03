@@ -107,6 +107,16 @@ export const QUESTION_PLACEMENTS: Record<string, SectionRef[]> = {
   'q-rlcd-three-meanings': ['jev-system-one#ch10-training-rlcd-laya'],
   'q-proper-scoring-vs-bt-rm': ['rl-flow#ch4-reward-design', 'jev-system-one#ch10-principles-comparison'],
   'q-judge-eval-survivorship': ['jev-system-one#ch10-eval-sources'],
+
+  // 第 11 章 verl 与 LLaMA-Factory 全流程
+  'q-lf-multiturn-loss-mask': ['verl-llamafactory#ch11-lf-callchain-data'],
+  'q-lf-packing-vs-neat': ['verl-llamafactory#ch11-lf-callchain-data'],
+  'q-lf-openai-export-pitfalls': ['verl-llamafactory#ch11-lf-experiments-pitfalls'],
+  'q-verl-old-logprob-recompute': ['verl-llamafactory#ch11-verl-step-loop'],
+  'q-verl-grpo-zero-grad': ['verl-llamafactory#ch11-grpo-config-metrics'],
+  'q-verl-v1-vs-legacy-fit': ['verl-llamafactory#ch11-verl-step-loop'],
+  'q-verl-hybrid-sleep-twophase': ['verl-llamafactory#ch11-hybrid-engine'],
+  'q-verl-balance-batch': ['verl-llamafactory#ch11-verl-step-loop'],
 }
 
 /** 手撕题同样内嵌到最贴近的小节；一题可出现在两处（例如 GQA 既属注意力也属 KV Cache）。 */

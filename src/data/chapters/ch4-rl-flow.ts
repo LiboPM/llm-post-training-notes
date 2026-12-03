@@ -97,24 +97,24 @@ export const ch4RlFlow: Chapter = {
         {
           type: 'interactive',
           id: 'rl-loop',
-          title: 'RL 端到端闭环与训推拓扑切换动图',
-          description: '在“训推共卡 (Sleep Mode)”与“训推分离 (Async)”之间切换，逐步跟踪 5 个阶段的数据与显存流动。',
+          title: 'RL 端到端闭环与训推拓扑切换动图（V1 十步动作）',
+          description: '在“训推共卡 (Sleep + Two-Phase Wake)”与“训推分离 (Async)”之间切换，逐步跟踪 verl v0.10.0 V1 `_step_once` 的 10 个核心动作（完整源码拆解与日志实证见第 11 章）。',
         },
         {
           type: 'prose',
           paragraphs: [
             '为什么不能直接用 PyTorch 训练循环里调 `model.generate()` 来跑 RL？因为原生 HF `generate()` 没有 PagedAttention 与 Continuous Batching，长尾采样会拖慢整个集群 5~10 倍！',
-            '因此现代 RL 框架（如 ByteDance **verl**、**OpenRLHF**）本质上是一个分布式**混编调度器（HybridEngine / Ray Controller）**：在 Rollout 阶段利用专门的推理引擎（vLLM / SGLang）以低 TP 切分高速生成采样；在 Train 阶段切回 FSDP / Megatron 引擎完成前向反向；最后通过高性能通信原语把刚刚更新的 Actor 参数权重同步回推理引擎。',
+            '因此现代 RL 框架（如 ByteDance **verl**、**OpenRLHF**）本质上是一个分布式**混编调度器（Single-Controller + Hybrid Engine）**：在 Rollout 阶段利用专门的推理引擎（vLLM / SGLang）以低 TP 切分高速生成采样；随后进入休眠并经由 `balance_batch` 均衡各卡序列长度，交由 FSDP / Megatron 引擎分别完成 `old_log_prob` 与 `ref_log_prob` 两次独立前向以及 Actor 更新；最后通过 `CheckpointEngine`（共卡两阶段唤醒 CUDA IPC 或分离 HCCL/NCCL）把新参数同步回推理引擎。更详细的 `PPOTrainer._step_once` 逐层流水线、`TransferQueue` 与旧版 `RayPPOTrainer.fit` 对照，请参见 [第 11 章 verl 与 LLaMA-Factory 全流程](/chapter/verl-llamafactory)。',
           ],
         },
         {
           type: 'callout',
           tone: 'ascend',
-          title: '华为 ModelArts / 昇腾 NPU RL 落地要点（2026 生态实情）',
+          title: '华为 ModelArts / 昇腾 NPU RL 落地要点（注：本仓库 NVIDIA 集群未实测昇腾部分）',
           body: [
-            '1. **主流技术栈转向**：昇腾早期自研的 `MindSpeed-RL` 仓库已于 2026 年进入功能稳态维护期，当前官方重点演进的昇腾 RL 主路线是 **`verl` + `vLLM-Ascend` + `FSDP/Megatron (MindSpeed)` + `CANN / HCCL`**。',
-            '2. **Weight Sync 权重同步**：当训练侧与推理侧分卡部署时，在 verl 中配置 `checkpoint_engine.backend=nccl` 会在 NPU 环境下自动映射为 **HCCL 集合通信广播**（注意 `update_weights_bucket_megabytes` 需大于模型最大单张量体积，双缓冲占 2× 桶大小 HBM）；若共卡部署，vLLM-Ascend 支持通过 NPU IPC 句柄与 Sleep Mode 两阶段唤醒（先唤醒 weights 接收更新，再恢复 kv_cache）避免重启进程。',
-            '3. **Ascend RL 模式关键开关**：vLLM-Ascend 启用 `--additional-config \'{"rl_config":{"enabled":true}}\'` 时会自动禁用 `FRACTAL_NZ` 特殊分形权重格式，确保训练侧的常规 ND/NCHW 张量权重能够无歧义地原地同步覆盖推理引擎。',
+            '1. **【未验证（昇腾生态）】主流技术栈转向**：昇腾早期自研的 `MindSpeed-RL` 仓库已于 2026 年进入功能稳态维护期，社区重点演进的昇腾 RL 主路线为 `verl` + `vLLM-Ascend` + `FSDP/Megatron (MindSpeed)` + `CANN / HCCL`。注：本学习站调研集群为 8×NVIDIA A800，未对昇腾 NPU 链路进行上机实测。',
+            '2. **Weight Sync 权重同步（源码已核实部分 + 未验证部分）**：在 verl v0.10.0 源码（`_generated_ppo_trainer.yaml` 与 `README.md` 后端表）中已确认共卡默认 `checkpoint_engine.backend=naive`（两阶段唤醒 CUDA IPC/ZMQ）、`update_weights_bucket_megabytes=2048`，且注册了 `hccl/nccl/nixl/kimi/mooncake` 后端；NPU 环境下通过 HCCL 通信及双缓冲 2× 桶大小 HBM 占用的表现未在本集群实测。',
+            '3. **【未验证（昇腾生态）】Ascend RL 模式关键开关**：`vLLM-Ascend` 启用 `--additional-config \'{"rl_config":{"enabled":true}}\'` 自动禁用 `FRACTAL_NZ` 特殊分形权重格式以适配常规 ND/NCHW 原地同步——该配置在真实昇腾环境需以对应版本的 `vLLM-Ascend` 文档核验为准。',
           ],
         },
       ],

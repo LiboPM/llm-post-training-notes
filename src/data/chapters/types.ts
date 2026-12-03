@@ -20,6 +20,10 @@ export type InteractiveId =
   | 'jev-calibration-reliability'
   | 'jev-gating-routing'
   | 'jev-rlcd-training'
+  | 'sft-rl-pipeline-bridge'
+  | 'lf-data-pipeline'
+  | 'verl-step-timeline'
+  | 'hybrid-engine-resharding'
 
 export interface AlgorithmSpec {
   id: string

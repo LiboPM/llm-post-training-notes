@@ -18,6 +18,10 @@ import { JevPrimitivesAnim } from './JevPrimitivesAnim'
 import { JevCalibrationAnim } from './JevCalibrationAnim'
 import { JevGatingRoutingAnim } from './JevGatingRoutingAnim'
 import { JevRlcdAnim } from './JevRlcdAnim'
+import { SftRlPipelineBridgeAnim } from './SftRlPipelineBridgeAnim'
+import { LfDataPipelineAnim } from './LfDataPipelineAnim'
+import { VerlStepTimelineAnim } from './VerlStepTimelineAnim'
+import { HybridEngineReshardingAnim } from './HybridEngineReshardingAnim'
 
 export function InteractiveEmbed({ id }: { id: InteractiveId }) {
   switch (id) {
@@ -59,5 +63,13 @@ export function InteractiveEmbed({ id }: { id: InteractiveId }) {
       return <JevGatingRoutingAnim />
     case 'jev-rlcd-training':
       return <JevRlcdAnim />
+    case 'sft-rl-pipeline-bridge':
+      return <SftRlPipelineBridgeAnim />
+    case 'lf-data-pipeline':
+      return <LfDataPipelineAnim />
+    case 'verl-step-timeline':
+      return <VerlStepTimelineAnim />
+    case 'hybrid-engine-resharding':
+      return <HybridEngineReshardingAnim />
   }
 }

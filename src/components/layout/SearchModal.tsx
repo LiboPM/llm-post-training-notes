@@ -142,7 +142,7 @@ export function SearchModal({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索章节、公式、面试题、手撕代码、GRPO / DAPO、Loss Masking、Chat Template..."
+            placeholder="搜索章节、公式、面试题、verl / LLaMA-Factory、GRPO / DAPO、Loss Masking..."
             className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100"
           />
           <kbd className="hidden rounded border border-slate-300 px-1.5 py-0.5 font-mono text-[10px] text-slate-400 sm:inline-block dark:border-slate-700">
@@ -152,7 +152,7 @@ export function SearchModal({
         <div className="max-h-[420px] overflow-y-auto p-2 space-y-1">
           {results.length === 0 ? (
             <div className="py-10 text-center text-sm text-slate-500">
-              未找到匹配结果，试试搜索 “GRPO”、“KV Cache”、“Loss Masking” 或 “Qwen3”
+              未找到匹配结果，试试搜索 “verl”、“LLaMA-Factory”、“GRPO” 或 “Loss Masking”
             </div>
           ) : (
             results.map((item) => {

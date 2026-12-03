@@ -54,6 +54,14 @@ export type SectionRef =
   | 'jev-system-one#ch10-principles-comparison'
   | 'jev-system-one#ch10-training-rlcd-laya'
   | 'jev-system-one#ch10-eval-sources'
+  | 'verl-llamafactory#ch11-fable-overview'
+  | 'verl-llamafactory#ch11-lf-callchain-data'
+  | 'verl-llamafactory#ch11-lf-experiments-pitfalls'
+  | 'verl-llamafactory#ch11-verl-architecture'
+  | 'verl-llamafactory#ch11-verl-step-loop'
+  | 'verl-llamafactory#ch11-hybrid-engine'
+  | 'verl-llamafactory#ch11-grpo-config-metrics'
+  | 'verl-llamafactory#ch11-verification-boundaries'
 
 export type SourceKind =
   | '亲历帖' // 作者自述的个人面经原帖（牛客 / CSDN / 网易号等）

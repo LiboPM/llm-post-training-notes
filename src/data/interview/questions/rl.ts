@@ -332,4 +332,74 @@ export const RL_QUESTIONS: InterviewQuestion[] = [
     pitfalls: ['拿无界 BT 奖励模型直接卡一个绝对阈值（例如 `r > 0.8`）作为在线风险门控依据。'],
     related: ['rl-flow#ch4-reward-design', 'jev-system-one#ch10-principles-comparison', 'jev-system-one#ch10-training-rlcd-laya'],
   },
+  {
+    id: 'q-verl-old-logprob-recompute',
+    topic: 'rl',
+    title: 'verl 的 Rollout 阶段 vLLM 已经生成并可返回 logprob，为什么 _step_once 还要专门再跑一次 old_log_prob？',
+    difficulty: '深入',
+    sources: [],
+    spoken:
+      '核心原因有两个：**消除训推内核实现差异**与**统一损失计算所必需的张量对齐**。Rollout 用的 vLLM/SGLang 走的是 PagedAttention、自定义融合核甚至不同张量并行/KV 量化策略，算出来的 $\\log\\pi_{\\text{rollout}}$ 与训练引擎（FSDP / Megatron）在算子精度和归约顺序上存在天然漂移；如果直接拿 vLLM 的 logprob 当 PPO/GRPO 比率的分母 $\\pi_{\\text{old}}$，即便策略一步没更新，`ratio` 也不等于 1，相当于混入了隐式离策略（off-policy）偏差并在 MoE 路由中急剧放大。用 Actor 训练引擎自己在前向算一遍 `old_log_probs`（并顺带算出 `actor/entropy`），能保证**第一轮 mini-batch 更新前的 $\\pi_\\theta / \\pi_{\\text{old}} \\equiv 1$**。',
+    deep: [
+      '从 `r02_4node_pre8780.log` 真实日志也能看到它的时间占比：`timing_s/old_log_prob` 约 `3.75s`（甚至略高于 `update_actor` 的 `1.94s`），在关闭 `use_kl_loss` 时它就是整个计算阶段开销最大的单项之一，工程上绝非多余步骤。',
+      '注：在 verl V1 里 `old_log_prob` 与 `ref`（Reference 模型前向）也是**两次独立前向**，且若开启了 Rollout Correction（重要性采样权重校正），还会利用采样 logprob 与训练 engine logprob 的比值进一步纠偏。',
+    ],
+    followups: [
+      '如果把 `ppo_epochs` 设成 1 且 `ppo_mini_batch_size == train_batch_size`，全量只有一次更新，`old_log_prob` 是不是就不需要了？',
+      '为什么 `old_log_prob` 往往和 `actor/entropy` 放在同一次前向里顺手计算？',
+    ],
+    pitfalls: [
+      '把 `old_log_prob` 和 `ref_log_prob` 混为一谈（前者是当前迭代更新前的 Actor 参数，用来算 PPO importance ratio；后者是冻结的初始 SFT 参数，用来算 KL 散度）。',
+      '只说“为了防 vLLM 精度差”，忽略在 `update_actor` 第一轮更新前必须保证 `ratio == 1` 的语义要求。',
+    ],
+    related: ['verl-llamafactory#ch11-verl-step-loop', 'rl-flow#ch4-infra-verl', 'rl-principles#ch5-is-clipping'],
+    interactive: 'verl-step-timeline',
+  },
+  {
+    id: 'q-verl-grpo-zero-grad',
+    topic: 'rl',
+    title: 'GRPO 为什么“全对”或“全错”的组对梯度贡献严格为 0？verl 用无偏还是有偏标准差？',
+    difficulty: '进阶',
+    sources: [],
+    spoken:
+      '因为 GRPO 以同一个 Prompt（`uid`）采样出的 $G$ 条轨迹组内均值作基线：$\\hat{A}_i = (S_i - \\mu_g) / (\\sigma_g + \\varepsilon)$。当组内 $G$ 条全对（如全为 1）或全错（全为 0）时，组内每个样本奖励都等于均值 $\\mu_g$，分子 $S_i - \\mu_g \\equiv 0$，于是整组所有 Token 的优势严格等于 `0`，反向传播乘以 $\\hat{A}_i$ 后**对策略参数梯度贡献严格为零**。另外，在 verl 源码 `compute_grpo_outcome_advantage` 中使用的是 PyTorch 默认的**无偏标准差 `torch.std()`（分母为 $n - 1$）**，而非除以 $n$ 的有偏标准差。',
+    deep: [
+      '以我们在集群 0.9.0.dev 与 0.11.0.dev 两份 verl 源码上都验证过的玩具数据为例（`rollout.n=4`）：对 `[1, 0, 0, 0]` 组，均值 $0.25$、无偏 $\\sigma = \\sqrt{((0.75)^2 + 3 \\times 0.25^2)/3} = 0.5$，优势为 `[+1.5, -0.5, -0.5, -0.5]`（`r02` 日志里的 `critic/advantages/max = 1.49999...` 正是这一算式的真实印证）；而 `[0, 0, 0, 0]` 组优势全为 `0`。',
+      '当设置 `algorithm.norm_adv_by_std_in_grpo=false`（Dr.GRPO 风格）时，不再除以标准差，只保留 $S_i - \\mu_g$（即 `[+0.75, -0.25, -0.25, -0.25]`），避免不同方差难度的题目被过度放大或缩小。',
+      '正因全同组“白白耗费了 Rollout 算力却零梯度”，DAPO 等现代算法提出了 Dynamic Sampling 过滤并重新补采非齐性组，提升有效梯度利用率。',
+    ],
+    followups: [
+      '如果某个组里 `rollout.n = 1`（组大小为 1），verl 源码里 `std` 会变成 NaN 吗？它是怎么特判的？',
+      '只过滤全对全错组（Dynamic Sampling）会对 Rollout 阶段带来什么系统吞吐挑战？',
+    ],
+    pitfalls: [
+      '手算复现时直接用了 `numpy.std()`（默认有偏 `ddof=0`）导致结果和 verl 对不上号（verl 是 `torch.std()` 默认 `ddof=1`）。',
+      '混淆“无梯度贡献”与“不占计算时间”——全同组依然跑完了 Rollout、LogProb 与前向反向，只是梯度贡献为零且白白稀释了有效学习率。',
+    ],
+    related: ['verl-llamafactory#ch11-grpo-config-metrics', 'rl-algorithms#ch6-group-online-family'],
+    codeRef: 'grpo-loss',
+  },
+  {
+    id: 'q-verl-v1-vs-legacy-fit',
+    topic: 'rl',
+    title: 'verl v0.10.0（V1 架构）相比 ≤ v0.9 的旧版 RayPPOTrainer.fit 做了哪些重构？如何解决旧架构痛点？',
+    difficulty: '深入',
+    sources: [],
+    spoken:
+      '在 2026-12-03 发布的 verl v0.10.0 中，旧的 `ray_trainer.py::RayPPOTrainer.fit()` 已被删除，默认启用 `trainer.use_v1=true`（`PPOTrainer._fit / _step_once`）。核心变化有三点：① **数据载体从整批同步 `DataProto` 变为异步 KV 存储 `TransferQueue`（`KVBatchMeta`）**，不再必须等整个 `train_batch_size` 全部生成完才统一搬运；② **打分从步骤间批处理下沉为 Rollout 侧 `AgentLoopWorker` 流式打分**，一条样本生成完立刻落分入队，天然支撑多轮工具交互与 `colocate_async / separate_async` 异步重叠流水；③ **Rollout 模式收口为唯一 `async` Server（`LLMServerManager` + `vLLMHttpServer`）**，彻底废除旧版同步 Rollout。',
+    deep: [
+      '从 `_step_once` 的十步顺序（`gen → (reward) → balance_batch → old_log_prob → ref → (values) → adv → (critic) → update_actor → on_step_end/update_weights`）来看，数学逻辑与旧版 `ray_trainer.fit` 完全对齐，差别在于把耦合在一起的“等全批生成 → 集中 reward → 统一 union 张量”解耦为可调度流水线。',
+      '同时需注意跨版本升级坑：例如在 `0.11.0.dev` 开发线中，内置校验器模块 `reward_score` 已被搬迁至 `verl/experimental/reward_loop/reward_score/`，旧版自定义脚本如果直接 `from verl.utils.reward_score import ...` 会立刻报 `ModuleNotFoundError`。',
+    ],
+    followups: [
+      '在 `v1.trainer_mode = sync` 下，V1 和旧版 `DataProto` 相比在长尾样本处理上主要省在哪里？',
+      '为什么 `RLHFDataset.__getitem__` 里不再做分词、而是推迟到 Rollout 侧 `AgentLoop` 才调用 `apply_chat_template`？',
+    ],
+    pitfalls: [
+      '拿着 v0.5–v0.8 博客的 `ray_trainer.py` 与 `DataProto.repeat()` 源码分析去调试 v0.10.0，发现文件与调用链对不上。',
+      '忽略版本与 vLLM 的配套约束（例如日志实证中 `vllm 0.24` 搭配较新 verl 触发 `cannot import name \'start_reload\'` 崩溃）。',
+    ],
+    related: ['verl-llamafactory#ch11-fable-overview', 'verl-llamafactory#ch11-verl-step-loop', 'verl-llamafactory#ch11-verl-architecture'],
+    interactive: 'verl-step-timeline',
+  },
 ]

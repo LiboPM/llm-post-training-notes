@@ -233,4 +233,52 @@ export const INFRA_QUESTIONS: InterviewQuestion[] = [
     uncertain:
       '激活估算里的常数 $c$ 依实现而变（是否融合算子、是否重计算、注意力实现），这里只给量级关系，不给精确系数。',
   },
+  {
+    id: 'q-verl-hybrid-sleep-twophase',
+    topic: 'infra',
+    title: 'verl 共卡 Hybrid Engine 为什么同步权重时要分“先唤醒 weights、再唤醒 kv_cache”两阶段？旧版 ShardingManager 还在吗？',
+    difficulty: '深入',
+    sources: [],
+    spoken:
+      '旧论文常讲的 `FSDPVLLMShardingManager` 在 verl `v0.8+96` 与 `v0.10.0` 源码中**已经不存在**（`rg ShardingManager` 仅剩 Ulysses 序列并行工具）。现代 verl 让训练引擎与 `vLLMHttpServer` 保持各自独立的并行度，通过 `CheckpointEngineManager` 桥接：共卡模式生成收齐后先 `sleep_replicas()` 释放 vLLM 权重和 KV 显存留给 FSDP 训练；更新完毕同步时**必须分两阶段唤醒**——Phase 1 只调用 `rollout.resume(tags=["weights"])` 腾出权重要求的显存，随后训练侧通过 `get_per_tensor_param()` 流式 all-gather 完整张量、经 2048 MB 桶 **CUDA IPC + ZMQ** 原地覆写 vLLM 权重；确认接收且释放临时缓冲并清理旧 KV 后，Phase 2 才 `resume(tags=["kv_cache"])` 重新申请大片 KV 池。',
+    deep: [
+      '如果不分两阶段、在同步一开始就把权重与 KV Cache 一起唤醒，此时训练侧正在为 FSDP `all-gather` 参数与打包传输桶留存峰值显存，推理侧又瞬间吃掉 `gpu_memory_utilization`（如 `0.5`）的 KV 显存，极易当场引发瞬时显存叠峰 OOM。',
+      '而在分离部署模式（`backend` 为 `nccl` / `hccl` / `nixl` / `mooncake` / `kimi_ckpt_engine`）下，由于训推不在同一张卡上抢同一块 HBM，同步分支则改为 `abort_replicas → release_kv_cache → build_process_group → send/receive_weights → resume_kv_cache → resume_generation`。',
+    ],
+    followups: [
+      '共卡模式下当硬件不支持 CUDA IPC 时，`ServerAdapter.update_weights` 会回退到什么传输途径？',
+      '为什么 LoRA 或 `layered_summon` 时 `sleep_level` 要调整为 1？',
+    ],
+    pitfalls: [
+      '背诵老版本博客“在同一个进程内把 FSDP Mesh 重切成 vLLM TP Mesh”的过时描述。',
+      '混淆“权重显存”和“KV Cache 显存”的释放/唤醒顺序，解释不出两阶段唤醒到底在防什么峰值。',
+    ],
+    related: ['verl-llamafactory#ch11-hybrid-engine', 'rl-flow#ch4-infra-verl', 'hardware-codesign#ch7-parallel-zero-collectives'],
+    interactive: 'hybrid-engine-resharding',
+    uncertain:
+      '上述 6 步同步流程与两阶段细节为精读 verl v0.10.0 源码（`engine_workers.py` / `checkpoint_engine/base.py`）推断所得，未在 8×A800 集群做 GPU 显存 trace 实测。',
+  },
+  {
+    id: 'q-verl-balance-batch',
+    topic: 'infra',
+    title: 'verl 的 trainer.balance_batch 如何解决长尾等待？打乱 batch 内顺序会破坏 GRPO 吗？',
+    difficulty: '进阶',
+    sources: [],
+    spoken:
+      'RL Rollout 产出的回复长度极度参差（比如有的推理 200 token、有的思考到上限 2000 token）。如果不均衡，分到最长序列的 DP Rank 会卡住其余所有卡在 AllReduce / 集合通信处干等（木桶效应）。开启 `trainer.balance_batch: true`（默认开启）后，verl 调用 `get_seqlen_balanced_partitions` 按样本总 token 长度做等基数均衡切分。**它只改变 batch 内样本的物理排列顺序，不改变任何样本携带的 `uid`**——由于 GRPO 优势是在 Driver 端按 `uid` 字典聚合分组计算的，所以优势数学结果完全不受影响；但需注意它**会改变随后切分 `ppo_mini_batch` 时各 mini-batch 的样本构成**。',
+    deep: [
+      '量化实测效果极为显著：在局部离线测试序列长度 `[10, 900, 20, 800, 30, 700, 40, 600]`、`k=2` 时，算法将两卡总负载精准拉平为 **`1550` vs `1550`**；在集群 `r02_4node_pre8780.log` 第 1 步真实监控里，更把 `global_seqlen` 跨卡极差从均衡前的 **`10,552`（`7518 ~ 18070`）一举压到了 `8`（`13551 ~ 13559`）**。',
+      '搭配 `actor.use_dynamic_bsz: true` 与 `ppo_max_token_len_per_gpu`，可以在每张卡内再把各样本按最大 token 预算动态打包成微批，进一步压低短句浪费并防长句 OOM。',
+    ],
+    followups: [
+      '为什么均衡时要求 `equal_size=True`（各 DP Rank 拿到的样本条数必须相等）？',
+      '改变了 mini-batch 的样本组合后，对“按长度分桶均衡”和“梯度方差”之间有什么权衡？',
+    ],
+    pitfalls: [
+      '误以为 `balance_batch` 会把同一个 Prompt 的 `rollout.n` 条轨迹硬绑在同一张卡上计算（均衡是全局重排后分散到各卡算 logprob，之后汇聚回 Driver 按 `uid` 算 GRPO 优势）。',
+      '忽略 `balance_batch` 对 `ppo_mini_batch` 组成成分的微调影响。',
+    ],
+    related: ['verl-llamafactory#ch11-verl-step-loop', 'verl-llamafactory#ch11-grpo-config-metrics', 'hardware-codesign#ch7-parallel-zero-collectives'],
+    interactive: 'verl-step-timeline',
+  },
 ]

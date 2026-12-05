@@ -19,6 +19,7 @@ import { RichText } from '@/components/content/RichText'
 import { useProgress } from '@/components/layout/ProgressContext'
 import { useInterviewPrefs } from '@/components/layout/InterviewPrefsContext'
 import { InlineInterviewCards } from '@/components/interview/InlineInterview'
+import { AnthropicLinkCard } from '@/components/anthropic/AnthropicLinkCard'
 import { ChapterInterviewList } from '@/components/interview/ChapterInterviewList'
 import { getChapterInterviewItems } from '@/data/interview'
 import { useTheme } from '@/components/layout/ThemeContext'
@@ -241,6 +242,13 @@ export function ChapterPage({
         )}
 
         <ChapterInterviewList chapter={chapter} onNavigate={onNavigate} />
+
+        {chapter.slug === 'verl-llamafactory' && (
+          <section aria-label="延伸阅读" className="space-y-2">
+            <div className="text-xs font-bold tracking-wide text-slate-500 uppercase">延伸阅读</div>
+            <AnthropicLinkCard onNavigate={onNavigate} testId="ch11-anthropic-card" />
+          </section>
+        )}
 
         {/* Bottom Prev / Next Chapter Navigation */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-2">

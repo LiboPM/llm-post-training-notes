@@ -1,20 +1,32 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, BookOpen, BriefcaseBusiness, Cpu, Search, Sparkles, Terminal } from 'lucide-react'
+import { ArrowRight, BookOpen, BriefcaseBusiness, Cpu, Newspaper, Search, Sparkles, Terminal } from 'lucide-react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { CHAPTERS } from '@/data/chapters'
 import { RL_ALGORITHMS } from '@/data/rlAlgorithms'
 import { CODING_PROBLEMS, COMPANY_REPORTS, QUESTIONS, getTopicLabel, questionCompanies } from '@/data/interview'
+import { ANTHROPIC_POSTS } from '@/data/anthropic/posts'
+import { postSearchText } from '@/data/anthropic/search'
 import { LevelBadge } from '@/components/content/LevelBadge'
 import type { DifficultyLevel } from '@/data/chapters/types'
 
 interface SearchItem {
   id: string
-  kind: 'chapter' | 'section' | 'algorithm' | 'interactive' | 'interview' | 'coding'
+  kind: 'chapter' | 'section' | 'algorithm' | 'interactive' | 'interview' | 'coding' | 'anthropic'
   title: string
   subtitle: string
   path: string
   level?: DifficultyLevel
   keywords: string
+}
+
+const KIND_LABEL: Record<SearchItem['kind'], string> = {
+  chapter: '章节',
+  section: '章节',
+  algorithm: '算法',
+  interactive: '动图',
+  interview: '面试',
+  coding: '手撕',
+  anthropic: 'Anthropic 工程',
 }
 
 export function SearchModal({
@@ -115,15 +127,38 @@ export function SearchModal({
         keywords: `面经 面试 ${c.name} ${c.tag} ${c.teams.join(' ')}`,
       })
     }
+    items.push({
+      id: 'anthropic-index',
+      kind: 'anthropic',
+      title: 'Anthropic 工程技术点',
+      subtitle: `按时间线收录 ${ANTHROPIC_POSTS.length} 篇 Anthropic 工程博客的中文技术点`,
+      path: '/anthropic',
+      keywords: 'anthropic 工程 技术点 工程博客 claude code 完全指南 延伸阅读',
+    })
+    for (const post of ANTHROPIC_POSTS) {
+      items.push({
+        id: `anthropic-${post.slug}`,
+        kind: 'anthropic',
+        title: post.pointTitle,
+        subtitle: `Anthropic 工程 · ${post.date} · ${post.originalTitle}`,
+        path: `/anthropic#${post.slug}`,
+        keywords: `anthropic ${postSearchText(post)}`,
+      })
+    }
     return items
   }, [])
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return index.slice(0, 14)
-    return index
-      .filter((item) => item.keywords.toLowerCase().includes(q) || item.title.toLowerCase().includes(q))
-      .slice(0, 20)
+    const matched = index.filter(
+      (item) => item.keywords.toLowerCase().includes(q) || item.title.toLowerCase().includes(q),
+    )
+    if (matched.length <= 20) return matched
+    const anthropic = matched.filter((item) => item.kind === 'anthropic')
+    const others = matched.filter((item) => item.kind !== 'anthropic')
+    const anthropicSlots = Math.min(anthropic.length, Math.max(6, 20 - others.length))
+    return [...others.slice(0, 20 - anthropicSlots), ...anthropic.slice(0, anthropicSlots)]
   }, [index, query])
 
   const handleSelect = (path: string) => {
@@ -142,7 +177,7 @@ export function SearchModal({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索章节、公式、面试题、verl / LLaMA-Factory、GRPO / DAPO、Loss Masking..."
+            placeholder="搜索章节、公式、面试题、Anthropic 工程文章、verl / LLaMA-Factory、GRPO / DAPO..."
             className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100"
           />
           <kbd className="hidden rounded border border-slate-300 px-1.5 py-0.5 font-mono text-[10px] text-slate-400 sm:inline-block dark:border-slate-700">
@@ -165,7 +200,9 @@ export function SearchModal({
                       ? BriefcaseBusiness
                       : item.kind === 'coding'
                         ? Terminal
-                        : BookOpen
+                        : item.kind === 'anthropic'
+                          ? Newspaper
+                          : BookOpen
               return (
                 <button
                   key={item.id}
@@ -179,6 +216,16 @@ export function SearchModal({
                       <div className="flex items-center gap-2">
                         <span className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
                           {item.title}
+                        </span>
+                        <span
+                          className={
+                            item.kind === 'anthropic'
+                              ? 'shrink-0 rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+                              : 'shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                          }
+                          data-testid="search-kind"
+                        >
+                          {KIND_LABEL[item.kind]}
                         </span>
                         {item.level && <LevelBadge level={item.level} />}
                       </div>

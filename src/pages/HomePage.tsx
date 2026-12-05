@@ -13,6 +13,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { CHAPTERS } from '@/data/chapters'
+import { AnthropicLinkCard } from '@/components/anthropic/AnthropicLinkCard'
 import { useProgress } from '@/components/layout/ProgressContext'
 import { cn } from '@/lib/utils'
 
@@ -168,6 +169,10 @@ export function HomePage({ onNavigate }: { onNavigate: (path: string) => void })
             </div>
           </div>
         </div>
+      </section>
+
+      <section aria-label="Anthropic 工程技术点">
+        <AnthropicLinkCard onNavigate={onNavigate} testId="home-anthropic-card" />
       </section>
 
       {/* Quick Interactive Labs */}

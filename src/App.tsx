@@ -10,6 +10,7 @@ import { InterviewPage } from '@/pages/InterviewPage'
 import { InterviewCodingPage } from '@/pages/InterviewCodingPage'
 import { InterviewCompanyPage } from '@/pages/InterviewCompanyPage'
 import { InterviewSourcesPage } from '@/pages/InterviewSourcesPage'
+import { AnthropicPage } from '@/pages/AnthropicPage'
 import { getChapterBySlug } from '@/data/chapters'
 import { COMPANY_REPORTS } from '@/data/interview'
 
@@ -70,6 +71,8 @@ export function App() {
   let pageView = <HomePage onNavigate={navigate} />
   if (pathname === '/labs') {
     pageView = <LabsPage onNavigate={navigate} />
+  } else if (pathname === '/anthropic') {
+    pageView = <AnthropicPage onNavigate={navigate} focusSlug={hash} />
   } else if (pathname === '/interview') {
     pageView = <InterviewPage onNavigate={navigate} focusQuestionId={hash} />
   } else if (pathname === '/interview/coding') {

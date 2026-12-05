@@ -27,6 +27,10 @@
   - **手撕代码 8 道**：注意力（MHA/GQA）、RoPE、RMSNorm、带 loss mask 的交叉熵、Top-p 采样、KV Cache 解码、GRPO Loss、LoRA Linear，全部由 `scripts/verify_interview_code.py` 与 PyTorch 官方算子对拍校验。
   - **公司面经概览**：字节 / 阿里 / 腾讯三家的轮次与考察重点整理，页面显著标注“整理自公开帖子，不代表官方流程”。
 - **面经融入章节（v0.3.0）**：每个知识点小节末尾内嵌可折叠的“面经”卡片（题目 + 公司/难度/高频标签，点击看口述版，再跳转题库看深入版/追问/踩坑）；章末有“本章相关面经”清单与本机已看进度；页头开关可一键隐藏内嵌卡片（会被记住）；题库页可回到手册中的出处小节。
+- **Anthropic 工程技术点（v0.5.0 新增，独立页面 `/anthropic`）**：按发布时间（新到旧）以时间线收录 Anthropic 工程博客（Team = Engineering）**30 篇**文章（2024-09-19 至 2026-11-25，数据截至 2026-12-05）的中文技术点，每条含技术点标题、发布日期、**原文英文标题与 `/research/<slug>` 原文链接**、一句话核心、3–6 条技术要点与标签；支持按 8 个一级标签（可多选）与年份筛选、页内关键词过滤，并接入 `⌘K` 全站搜索（结果带“Anthropic 工程”标记，与章节区分）。
+  - **转述总结，非官方翻译**：数字与结论只取自原文；“与后训练 / Agent 的关联”是本站编者的理解，在页面上以“编者解读”明确标注，避免误认为 Anthropic 的观点。
+  - **延伸阅读（仅引用）**：页面底部有第三方《Claude Code 完全指南 V2》（作者 bcefghj，未声明许可证）的引用卡，含中文摘要与章节清单；**不复制、不改写、不镜像其内容，也不链接任何源码仓库**。
+  - 入口：侧边栏、首页链接卡、第 11 章末尾的“延伸阅读”卡。数据放在 `src/data/anthropic/posts.ts`，新增方法见下文；`pnpm verify:anthropic` 校验字段与排序。
 - **录制演示友好**：默认白天（浅色）主题，可一键切换深色并记住你的选择、顶部`演示模式`（一键收起侧边栏聚焦主内容）、每组动图支持`演示大屏`弹窗与倍速控制。
 - **100% 本地资产构建**：使用 `@fontsource-variable/noto-sans-sc`、`@fontsource/inter`、`@fontsource/jetbrains-mono` 与 `katex` 本地打包，无任何 Google Fonts 或外部 CDN 运行时请求。
 
@@ -75,8 +79,10 @@ pnpm preview
 │   │   ├── interactives/           # 23 个交互动图与工程工具组件 + AnimationStage 控制器
 │   │   ├── layout/                 # AppShell、SearchModal (⌘K)、ThemeContext、ProgressContext
 │   │   └── ui/                     # 基于 Radix UI + Tailwind v4 的基础 UI 原语
-│   │   └── interview/              # 面试专区卡片组件（QuestionCard、SourceBadges、InlineInterview、ChapterInterviewList）
+│   │   ├── interview/              # 面试专区卡片组件（QuestionCard、SourceBadges、InlineInterview、ChapterInterviewList）
+│   │   └── anthropic/              # Anthropic 页面组件（AnthropicLinkCard、GuideReferenceCard）
 │   ├── data/
+│   │   ├── anthropic/              # Anthropic 工程技术点（types.ts、posts.ts、search.ts、guide.ts）
 │   │   ├── chapters/               # ch1 ~ ch11 结构化章节内容与 code/ 可运行示例
 │   │   ├── interview/              # 面试题库
 │   │   │   ├── questions/          # 按主题分文件的 86 道面试题
@@ -88,17 +94,18 @@ pnpm preview
 │   │   │   └── types.ts            # 题库类型与章节链接的编译期校验
 │   │   ├── qwenTemplates.ts        # 真实 Qwen2.5 / Qwen3 Jinja 模板与座舱工具 Schema
 │   │   └── rlAlgorithms.ts         # 13 种 RL/对齐算法与三大范式结构化数据
-│   ├── pages/                      # HomePage、ChapterPage、LabsPage、Interview* 四页
+│   ├── pages/                      # HomePage、ChapterPage、LabsPage、AnthropicPage、Interview* 四页
 │   ├── App.tsx                     # 轻量客户端路由与全局上下文装配
 │   ├── index.css                   # Tailwind v4 主题变量与本地字体样式
 │   └── main.tsx                    # 本地字体与 KaTeX CSS 引入入口
 ├── scripts/
+│   ├── verify_anthropic_posts.mjs  # Anthropic 技术点数据校验（日期、原文 URL、标题、标签、排序）
 │   ├── verify_frameworks_demo.py   # 第 11 章 LF Mask/Neat Packing 与 verl GRPO/均衡本地校验
 │   ├── verify_interview_code.py    # 手撕代码与 PyTorch 官方算子对拍校验
 │   ├── verify_interview_placement.mjs  # 面经内嵌位置表校验（题目全覆盖、锚点存在）
 │   └── verify_jev_demo.py          # 第 10 章 Jev/Laya 概率校准与公式代码自检
 ├── CHANGELOG.md                    # Keep a Changelog 格式版本记录
-├── package.json                    # 版本 0.4.0
+├── package.json                    # 版本 0.5.0
 ├── vercel.json                     # Vercel SPA 路由 fallback 配置
 └── vite.config.ts                  # Vite + Tailwind CSS v4 + 路径别名配置
 ```
@@ -127,6 +134,14 @@ pnpm preview
 3. **新增手撕题**：把参考实现写到 `src/data/interview/code/<name>.py`，在 `scripts/verify_interview_code.py` 中补一个与 PyTorch 官方算子对拍的检查，再到 `src/data/interview/coding.ts` 用 `?raw` 引入并补充考点、复杂度与追问。
 4. **决定它在手册里出现在哪**：在 `src/data/interview/placement.ts` 的 `QUESTION_PLACEMENTS` 中给新题 id 填 1 个（确实横跨两个知识点时才填 2 个）最贴切的 `章节 slug#小节 id`。`related` 是“扩展阅读”，可以宽；`placement` 是“这道题直接考的知识点”，要窄。手撕题同理填 `CODING_PLACEMENTS`。
 5. 运行 `pnpm build && pnpm lint && pnpm verify:interview && pnpm verify:jev && pnpm verify:frameworks`（PyTorch 校验需本地 CPU/GPU PyTorch）确保全部通过。新题会自动进入筛选器、统计数字、`⌘K` 搜索、对应小节的内嵌卡片与章末清单。
+
+---
+
+## 如何新增一条 Anthropic 工程技术点
+
+1. 在 `src/data/anthropic/posts.ts` 的 `ANTHROPIC_POSTS` 数组**最前面**插入一条 `AnthropicPost`（数组必须按 `date` 新到旧排列）。字段、取值与写作红线见 [docs/content-guide.md](./docs/content-guide.md) 第 6 节。
+2. `url` 必须是原文的 canonical 链接 `https://www.anthropic.com/research/<slug>`（`/engineering/<slug>` 会 308 跳转到它），`slug` 与链接末段一致；标题 / 日期 / 数字只取自原文。
+3. 运行 `pnpm verify:anthropic`（需 Node 22.18+），再运行 `pnpm build && pnpm lint`。新条目会自动进入时间线、筛选器计数、`⌘K` 搜索与首页 / 侧边栏 / 第 11 章末尾卡片上的篇数。
 
 ---
 

@@ -83,3 +83,53 @@
 - 参考实现写在独立 `.py` 文件中作为单一来源，`coding.ts` 通过 `?raw` 引入，避免页面代码与校验脚本不一致。
 - 每道题都要在 `scripts/verify_interview_code.py` 中增加**与 PyTorch 官方算子对拍**的断言（如 `F.scaled_dot_product_attention`、`F.cross_entropy(ignore_index=-100)`、`F.rms_norm`），不能只靠“看起来对”。
 - 代码以面试白板的可读性为准：中文注释说明关键步骤，标注张量形状，不追求极致性能技巧。
+
+---
+
+## 6. Anthropic 工程技术点写作规范
+
+「Anthropic 工程技术点」（`/anthropic`，数据在 `src/data/anthropic/`）是独立的资料库页面，不是编号章节，因此不要塞进 `src/data/chapters/`。它遵循与面试专区相同的“诚实标注、不编造”原则。
+
+### 6.1 如何新增一条（`posts.ts`）
+
+在 `ANTHROPIC_POSTS` 数组**最前面**插入一个对象（页面和校验脚本都要求新到旧排序）：
+
+```ts
+{
+  slug: 'migrating-api-to-rust',              // 原文 URL 末段，同时是页内锚点 id
+  date: '2026-11-25',                         // 发布日期 YYYY-MM-DD，取自原文页面的 Published 字段
+  pointTitle: '……',                           // 技术点标题（中文）
+  originalTitle: 'Migrating our Messages API to Rust', // 原文英文标题，照抄
+  url: 'https://www.anthropic.com/research/migrating-api-to-rust', // canonical 的 /research/ 链接
+  oneLiner: '……',                             // 一句话核心
+  bullets: ['……', '……', '……'],                // 3–6 条技术要点
+  relevance: '……',                            // 编者解读（见 6.3）
+  tags: ['基础设施与推理系统', '产品与工程实践'], // 一级标签，可多选，必须来自 ANTHROPIC_TAGS
+  keywords: ['Rust', '影子流量'],             // 自由关键词，仅用于搜索，不显示
+  updateNote: '……',                           // 可选：原文页首的更新说明
+  author: '……',                               // 可选：原文标注的作者
+}
+```
+
+- **每一条必须有原文 URL**，并使用 `https://www.anthropic.com/research/<slug>` 形式。`/engineering/<slug>` 会 308 跳转，不要用。
+- 一级标签共 8 个，定义在 `src/data/anthropic/types.ts` 的 `ANTHROPIC_TAGS`；新增标签需同时改这里，筛选器与校验会自动同步。
+- 发现新文章的办法：看原文页面里的 `Team: Engineering` 元数据；数据文件是追加式的，补一条即可。
+- 写完运行 `pnpm verify:anthropic`：检查每条都有合法日期、原文 URL、标题、标签、3–6 条要点，slug 唯一，且数组按日期新到旧排列。
+
+### 6.2 内容红线
+
+- **中文是转述总结，不是官方翻译**：不要整段翻译或大段引用原文；只放摘要、关键设计和原文给出的数字。
+- **数字只用原文给出的值，不要自己推算**。原文自相矛盾处（如 think 工具那篇的正文与表格个别数字）按正文口径，并在条目里注明。
+- 文首后加的更新说明（已停止维护、改扩展名、被新特性取代等）写进 `updateNote`，页面会在展开面板里显示为“原文页面备注”。
+- 不热链 anthropic.com 的图片或脚本，所有图标与样式都本地化；站内只对原文做外链（新窗口打开，`rel="noopener noreferrer"`）。
+
+### 6.3 “编者解读”（`relevance`）
+
+`relevance` 是**本站编者自己的解读**（与后训练 / Agent 的关联），不是 Anthropic 原文内容。页面把它渲染成带“编者解读 · 本站编者的理解，非 Anthropic 原文观点”标签的虚线框，不得移除该标签，也不要把原文观点写进这个字段。
+
+### 6.4 第三方延伸阅读（`guide.ts`）：只引用
+
+- 页面底部《Claude Code 完全指南 V2》卡片（作者 bcefghj，**未声明许可证**，素材来自泄露源码）是**纯引用卡**：只放外链、中文摘要和章节标题。
+- **不复制或改写其正文，不截图，不嵌入 iframe，不转载其图表，不链接任何源码仓库（含该书的源仓库和社区重建仓库）**。
+- 章节清单里只有已核实存在的页面才填 `href`，不要凭命名规律猜测其他章节的 slug。`pnpm verify:anthropic` 会检查延伸阅读链接只指向该书站点、且不含 `github.com`。
+- 如需新增别的第三方引用卡，沿用同样规则：先确认许可与合规，再决定是否只引用。

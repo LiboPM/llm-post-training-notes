@@ -7,6 +7,7 @@ import {
   FlaskConical,
   Menu,
   Moon,
+  Newspaper,
   Presentation,
   RotateCcw,
   Search,
@@ -15,6 +16,7 @@ import {
   X,
 } from 'lucide-react'
 import { CHAPTERS } from '@/data/chapters'
+import { ANTHROPIC_POSTS } from '@/data/anthropic/posts'
 import { useTheme } from './ThemeContext'
 import { useProgress } from './ProgressContext'
 import { SearchModal } from './SearchModal'
@@ -136,6 +138,21 @@ export function AppShell({ currentPath, onNavigate, children }: AppShellProps) {
           </div>
         )}
 
+        <button
+          type="button"
+          data-testid="nav-anthropic"
+          onClick={() => navClick('/anthropic')}
+          className={cn(
+            'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer',
+            cleanPath === '/anthropic'
+              ? 'bg-amber-500 text-white shadow-sm dark:bg-amber-400 dark:text-slate-950'
+              : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70',
+          )}
+        >
+          <Newspaper className="h-4 w-4 shrink-0" />
+          <span>Anthropic 工程技术点 ({ANTHROPIC_POSTS.length})</span>
+        </button>
+
         <div className="pt-3 pb-1 px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
           十一大核心章节 · 由浅入深
         </div>
@@ -223,7 +240,7 @@ export function AppShell({ currentPath, onNavigate, children }: AppShellProps) {
                 <div className="flex items-center gap-1.5 text-sm font-bold tracking-tight text-slate-900 dark:text-white">
                   <span>大模型后训练实战图解</span>
                   <span className="hidden rounded-full bg-sky-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-600 sm:inline-block dark:text-sky-400">
-                    v0.4.0
+                    v0.5.0
                   </span>
                 </div>
                 <div className="hidden text-[11px] text-slate-500 sm:block dark:text-slate-400">
@@ -320,7 +337,7 @@ export function AppShell({ currentPath, onNavigate, children }: AppShellProps) {
         <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-2 px-4 sm:px-8">
           <span className="inline-flex items-center gap-1.5">
             <Sparkles className="h-3.5 w-3.5 text-sky-500" />
-            大模型后训练实战图解手册 v0.4.0 · 纯本地静态构建（KaTeX 与字体均已内嵌，无需外部 CDN）
+            大模型后训练实战图解手册 v0.5.0 · 纯本地静态构建（KaTeX 与字体均已内嵌，无需外部 CDN）
           </span>
           <span>覆盖 LLaMA-Factory / verl v0.10.0 V1 · GRPO / DAPO / GSPO · System One (Jev) · Qwen3/VL</span>
         </div>

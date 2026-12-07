@@ -5,6 +5,7 @@ import { KaTeXBlock } from './KaTeXBlock'
 import { CodeBlock } from './CodeBlock'
 import { EngineeringNote } from './EngineeringNote'
 import { AlgorithmCard } from './AlgorithmCard'
+import { StepHeading } from './StepHeading'
 import { InteractiveEmbed } from '@/components/interactives/InteractiveRegistry'
 
 export function ChapterBlocksRenderer({ blocks }: { blocks: ContentBlock[] }) {
@@ -151,12 +152,15 @@ export function ChapterBlocksRenderer({ blocks }: { blocks: ContentBlock[] }) {
           case 'interactive':
             return (
               <div key={idx} className="my-5">
-                <InteractiveEmbed id={block.id} />
+                <InteractiveEmbed id={block.id} variant={block.variant} />
               </div>
             )
 
           case 'algorithm':
             return <AlgorithmCard key={idx} algo={block.algo} />
+
+          case 'step':
+            return <StepHeading key={idx} id={block.id} index={block.index} title={block.title} lead={block.lead} />
         }
       })}
     </div>

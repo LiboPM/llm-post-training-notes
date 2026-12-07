@@ -35,9 +35,9 @@ const BPE_STEPS = [
   },
 ]
 
-export function AttentionFlowAnim() {
-  const [mode, setMode] = useState<'attention' | 'bpe'>('attention')
-  const [step, setStep] = useState(2)
+export function AttentionFlowAnim({ initialMode = 'attention' }: { initialMode?: 'attention' | 'bpe' }) {
+  const [mode, setMode] = useState<'attention' | 'bpe'>(initialMode)
+  const [step, setStep] = useState(initialMode === 'bpe' ? 0 : 2)
   const [focusQuery, setFocusQuery] = useState(3)
 
   const stepLabels =

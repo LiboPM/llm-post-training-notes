@@ -73,9 +73,20 @@ export function SearchModal({
           keywords: `${sec.title} ${sec.summary} ${sec.level} ${ch.tags.join(' ')}`,
         })
         for (const blk of sec.blocks) {
+          if (blk.type === 'step') {
+            items.push({
+              id: blk.id,
+              kind: 'section',
+              title: `${sec.title} · 第 ${blk.index} 级：${blk.title}`,
+              subtitle: `第 ${ch.number} 章 · ${blk.lead ?? sec.summary}`,
+              path: `/chapter/${ch.slug}#${blk.id}`,
+              level: sec.level,
+              keywords: `${blk.title} ${blk.lead ?? ''} ${sec.title}`,
+            })
+          }
           if (blk.type === 'interactive') {
             items.push({
-              id: `lab-${blk.id}`,
+              id: blk.variant ? `lab-${blk.id}-${blk.variant}` : `lab-${blk.id}`,
               kind: 'interactive',
               title: blk.title,
               subtitle: `第 ${ch.number} 章交互动图/工具 · ${blk.description}`,

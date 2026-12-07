@@ -84,7 +84,7 @@ export function RopeRotationAnim() {
       {step < 3 ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div className="rounded-xl border border-slate-200/80 bg-white/90 p-3 lg:col-span-6 dark:border-slate-800 dark:bg-slate-950/70">
-            <svg viewBox="0 0 280 280" className="mx-auto h-auto w-full max-w-[320px]" role="img" aria-label="RoPE 旋转示意">
+            <svg viewBox="-50 -10 380 300" className="mx-auto h-auto w-full max-w-[360px]" role="img" aria-label="RoPE 旋转示意">
               <circle cx={C} cy={C} r={R} fill="none" className="stroke-slate-200 dark:stroke-slate-700" strokeDasharray="3 4" />
               <line x1={C - R - 10} y1={C} x2={C + R + 10} y2={C} className="stroke-slate-200 dark:stroke-slate-800" />
               <line x1={C} y1={C - R - 10} x2={C} y2={C + R + 10} className="stroke-slate-200 dark:stroke-slate-800" />

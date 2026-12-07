@@ -24,11 +24,7 @@ export function EmbeddingSpaceAnim() {
   const [progress, setProgress] = useState(0)
   const [training, setTraining] = useState(false)
   useEffect(() => {
-    if (!training) return
-    if (progress >= 1) {
-      setTraining(false)
-      return
-    }
+    if (!training || progress >= 1) return
     const id = window.setTimeout(() => setProgress((p) => Math.min(1, p + 0.04)), 60)
     return () => window.clearTimeout(id)
   }, [training, progress])

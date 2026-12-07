@@ -6,6 +6,28 @@
 
 - 计划扩充：多轮 Agentic RL 环境沙盒模拟器、Qwen3-VL 视频时序 M-RoPE 交互示意图、章节小测验题库。
 
+## [0.6.0] - 2026-12-07
+
+本版本根据读者反馈（“1.2 只讲了 Tokenizer 没讲 Embedding”“1.3 没有由浅入深”“我连 Transformer 是啥都不知道”）把第 1 章改写为零基础友好版本：按“寓言 → 手算小例子 → 公式 → 可运行代码”的顺序，每个新名词第一次出现就解释。原有的正确内容全部保留，只做了重新排序与扩写；四个小节的 id 不变，面经内嵌位置无需调整。
+
+### 新增
+- **1.2 Tokenizer (BPE) 与词嵌入 Embedding（拆成 10 级台阶）**：
+  - 上篇 Tokenizer：为什么要先把文字变成数字；按字 / 按词 / 按子词三种切法对比与寓言《活字印刷铺子的排版难题》；用 4 句车机指令手算 BPE 四轮合并（打开 9 次 → 空调 8 次 → 车窗 7 次 → 关闭 6 次，语料从 60 个 Token 缩短到 30 个）；真实模型的 Byte-level BPE 与特殊控制符（保留原有工程细节）。
+  - 下篇 Embedding（全新）：寓言《新生的学号与性格档案》说明 Token ID 只是编号、本身不带含义；5 词 × 4 维玩具 Embedding 表与查表 / one-hot 两种等价写法；余弦相似度手算（猫·狗 0.96、汽车·卡车 0.98、猫·汽车 0.13）；表是训练出来的（只有本批出现过的行会被更新）；输入输出权重共享（Qwen3-0.6B / 1.7B / 4B 共享，8B 不共享，含参数量账本）；以“同一个‘苹果’查出同一行向量”引出下一节。
+- **1.3 Transformer、自注意力与位置编码 RoPE（重写为 10 级台阶）**：语言模型要解决什么 → 词袋与 RNN 的局限（寓言《一百个人的传话游戏》）→ 注意力核心想法（寓言《圆桌会议上的提问、名牌与笔记》）→ “小猫 喝 牛奶”三词 Q/K/V 手算（打分 [2, 4, 1] → 缩放 → Softmax [0.178, 0.734, 0.088] → 输出 [0.266, 0.822]）→ 缩放点积公式逐符号解释与“为什么除以 √d”（softmax([2,1,0]) 与 softmax([16,8,0]) 对比）→ 因果掩码（同一行加 / 不加掩码的权重对比）→ 多头注意力与 GQA 直觉 → 位置信息（“猫追狗 / 狗追猫”输出完全相同的数值演示、绝对位置编码、RoPE 四小步：二维旋转、相对角度、钟表多指针寓言、通式）→ Transformer Block 组装（寓言《项目组处理一份文件》，注意力 / FFN / 残差 / RMSNorm 各自职责，RMSNorm 与 LayerNorm 数值例子）→ 堆叠、Logits、Softmax 选词与“一句话完整走一遍”总表。
+- **1.1 补充**：“新名词小卡片”（模型、参数、训练、Token、概率分布）、整句概率连乘的数值例子、交叉熵扣分规则的数值直觉与平均交叉熵公式、预训练对比表新增“一句话大白话”行、本章路线图。
+- **1.4 补充**：Softmax 交叉熵单位置公式、~10 GB Logits 显存的逐项计算（约 9.96 GB / 9.27 GiB）、QK-Norm 与“√d 缩放”的联系、2017 原版 Transformer 与 Qwen3 四项改造对照表、长上下文与 RoPE 的关系。
+- **5 个新交互动图（全站扩充至 28 组）**：`bpe-merge`（BPE 合并逐步演算，真实运行合并算法）、`embedding-space`（编号无含义 → 查表 → 词语地图 → 拖动训练进度看相似词聚拢）、`attention-numeric`（注意力六步手算，可切换 Query 与因果掩码开关，热力图）、`rope-rotation`（RoPE 旋转表盘，整体后移验证打分不变，多转速指针）、`transformer-pipeline`（“打开空调”穿过整个模型的十站流程）。全部接入 `InteractiveRegistry`、`LabsPage`（新增“基础筑基”分类）与 `⌘K` 搜索。
+- **可运行示例代码（numpy，单一来源 `?raw` 引入正文）**：`src/data/chapters/code/ch1_bpe.py`、`ch1_embedding.py`、`ch1_attention.py`、`ch1_rope.py`、`ch1_block.py`（迷你 Decoder-only Transformer：多头、RoPE、因果掩码、SwiGLU、RMSNorm、权重共享）。
+- **`step` 台阶内容块**：长小节可拆成带编号的“台阶”，渲染为小标题并出现在右侧目录（二级缩进）与 `⌘K` 搜索中；`interactive` 块新增 `variant` 字段（1.2 直接打开 `attention-flow` 的 BPE 标签页）。
+- **校验脚本 `pnpm verify:ch1`**：`scripts/verify_ch1_examples.mjs` 校验交互数据计算结果、正文引用的 38 个数字、第 1 章全部 KaTeX 公式严格渲染（`throwOnError: true`）0 错误、无“——”标点；`scripts/verify_ch1_examples.py` 校验五个示例文件的数值、RoPE 相对位置不变性与 Block 因果性，若安装了 PyTorch 则与 `scaled_dot_product_attention` / `nn.Embedding` / `nn.RMSNorm` 对拍。
+- **第 2~11 章新手视角审计报告 `docs/beginner-audit.md`**：逐章逐节列出未定义术语、缺失前置知识、陡峭跳跃与缺少直觉之处，标注严重度并给出修复建议（本版本只审计、不改写这些章节）。
+
+### 变更
+- 第 1 章预计阅读时间 25 → 70 分钟，标签新增 RoPE / Transformer Block，核心收获改写为大白话；原 1.3 的“车端座舱为什么离不开后训练”移到 1.3 结尾作为承上启下，“四项工程演进”移入 1.4 并配对照表。
+- `ChapterRenderer` 的 `table` / `bullets` 标题支持行内公式；右侧目录在内容过长时可滚动。
+- 首页、交互实验室、README、`docs/content-guide.md`（新增 2.1 节“零基础友好：台阶式写作”）同步更新；版本号升级至 `0.6.0`。
+
 ## [0.5.0] - 2026-12-05
 
 ### 新增

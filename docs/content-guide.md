@@ -21,6 +21,20 @@
 - **`story`**：2~3 段简短叙事，主角与行为需精确对应算法机制，避免强行类比导致误解。
 - **`takeaway`**：末尾必须用一句`映射到工程本质`把比喻精准拉回真实代码与数学对象。
 
+### 2.1 零基础友好：台阶式写作（v0.6.0 起，第 1 章为范例）
+
+面向“连 Transformer 是什么都不知道”的读者写作时：
+
+- **先具体后抽象**：顺序固定为“生活化寓言 → 极小的数值例子（手算） → 公式（逐个符号解释） → 可运行代码”。不要先给公式再补直觉。
+- **每个新名词在第一次出现时就解释**：一句大白话定义即可；一节里新名词较多时，用 `callout`（`tone: 'tip'`，标题以“新名词小卡片”开头）集中列出。
+- **长小节用 `step` 台阶块拆开**：`{ type: 'step', id, index, title, lead? }` 会渲染为带编号的“台阶”小标题，并出现在右侧目录与 `⌘K` 搜索中。`id` 用 `ch<N>-<主题>-<要点>` 形式，**不要与小节 id 冲突**，缩进保持在 block 层级（10 个空格），以免被 `verify_interview_placement.mjs` 误认作小节。每级台阶只引入一个新想法，并在开头一句话说明它和上一级的关系。
+- **数值例子必须可复现**：正文中的手算数字、交互动图里的数据与 `code/*.py` 示例三者保持一致。交互动图共用的玩具数据放在 `src/data/chapters/ch1-examples.ts` 这类纯 TS 文件中（不得引入 `@/` 别名），并在 `scripts/verify_ch1_examples.{mjs,py}` 一类的脚本里断言正文引用的每个数字。
+- **同一交互组件的不同初始视图**用 `interactive` 块的 `variant` 字段（例如 `attention-flow` 的 `variant: 'bpe'` 直接打开 BPE 标签页），不要为此复制组件。
+- **标点**：新写正文不用“——”作标点，改用逗号、冒号或括号；`pnpm verify:ch1` 会检查第 1 章与 `docs/beginner-audit.md`。
+- `table` 与 `bullets` 的 `title` 同样支持行内 `$...$` 公式。
+
+第 2 章及以后各章的新手视角缺口清单见 [`docs/beginner-audit.md`](./beginner-audit.md)，后续改写时可按其中的优先级逐条处理。
+
 ---
 
 ## 3. 数学公式与代码转义规范
@@ -61,7 +75,7 @@
 - `deep`（深入版）：分段展开，每段一个论点，必要时给 KaTeX 公式。**`.ts` 字符串中的 LaTeX 反斜杠一律双写**（`\\Psi`、`\\frac{a}{b}`）。
 - `followups` / `pitfalls`：写真正会被追着问的点与真实会踩的坑，不要凑数。
 - `related`：类型为 `SectionRef`，形如 `hardware-codesign#ch7-memory-calculator`，由 TypeScript 在编译期校验，避免产生死链。
-- `interactive` / `codeRef`：尽量复用既有的 23 组动图与 8 道手撕题，不要为单题新造组件。
+- `interactive` / `codeRef`：尽量复用既有的 28 组动图与 8 道手撕题，不要为单题新造组件。
 
 ### 5.3 出处与存疑的红线
 

@@ -9,6 +9,7 @@ interface LabMeta {
   title: string
   category:
     | '工具与沙盒'
+    | '基础筑基'
     | 'SFT 与基础'
     | 'RL 原理与算法'
     | '系统硬件与推理'
@@ -22,7 +23,12 @@ const LABS: LabMeta[] = [
   { id: 'memory-calculator', title: 'SFT / RL 显存计算器', category: '工具与沙盒', chapterPath: '/chapter/hardware-codesign' },
   { id: 'qwen-folder-explorer', title: 'Qwen 模型文件夹逐文件浏览器', category: '工具与沙盒', chapterPath: '/chapter/qwen-folder' },
   { id: 'algorithm-matrix', title: '13 大 RL 算法对比矩阵', category: '工具与沙盒', chapterPath: '/chapter/rl-algorithms' },
-  { id: 'attention-flow', title: 'Attention 权重流 & BPE 合并', category: 'SFT 与基础', chapterPath: '/chapter/foundations' },
+  { id: 'bpe-merge', title: 'BPE 合并逐步演算', category: '基础筑基', chapterPath: '/chapter/foundations#ch1-bpe-walkthrough' },
+  { id: 'embedding-space', title: 'Embedding 查表与词语地图', category: '基础筑基', chapterPath: '/chapter/foundations#ch1-emb-similarity' },
+  { id: 'attention-numeric', title: '注意力手算逐步演示', category: '基础筑基', chapterPath: '/chapter/foundations#ch1-tf-qkv-numeric' },
+  { id: 'attention-flow', title: 'Attention 权重流 & BPE 合并', category: '基础筑基', chapterPath: '/chapter/foundations#ch1-tf-causal-mask' },
+  { id: 'rope-rotation', title: 'RoPE 旋转表盘', category: '基础筑基', chapterPath: '/chapter/foundations#ch1-tf-position' },
+  { id: 'transformer-pipeline', title: '一句话穿过整个 Transformer', category: '基础筑基', chapterPath: '/chapter/foundations#ch1-tf-full-pass' },
   { id: 'loss-masking', title: 'Loss Masking & Packing', category: 'SFT 与基础', chapterPath: '/chapter/sft-flow' },
   { id: 'exposure-bias', title: 'Teacher Forcing vs 暴露偏差', category: 'SFT 与基础', chapterPath: '/chapter/sft-principles' },
   { id: 'rl-loop', title: 'RL 闭环架构 (V1 十步动作)', category: 'RL 原理与算法', chapterPath: '/chapter/rl-flow' },
@@ -57,10 +63,10 @@ export function LabsPage({ onNavigate }: { onNavigate: (path: string) => void })
             </span>
             <div>
               <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">
-                交互动图与工程工具箱（23 合 1 录制舞台）
+                交互动图与工程工具箱（28 合 1 录制舞台）
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                集中收录全站全部 23 个互动组件，配合顶部“演示模式”即可一键展开无干扰全屏演示与录屏
+                集中收录全站全部 28 个互动组件，配合顶部“演示模式”即可一键展开无干扰全屏演示与录屏
               </p>
             </div>
           </div>

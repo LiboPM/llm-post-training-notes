@@ -1,7 +1,7 @@
 {
   "name": "llm-post-training-handbook",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.6.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,6 +11,7 @@
     "verify:jev": "python3 -B scripts/verify_jev_demo.py",
     "verify:anthropic": "node scripts/verify_anthropic_posts.mjs",
     "verify:frameworks": "python3 -B scripts/verify_frameworks_demo.py",
+    "verify:ch1": "node scripts/verify_ch1_examples.mjs && python3 -B scripts/verify_ch1_examples.py",
     "preview": "vite preview"
   },
   "dependencies": {

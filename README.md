@@ -2,18 +2,20 @@
 
 面向大模型后训练算法与系统工程师的**全中文交互式学习网站**，覆盖从 Token / Attention 筑基、SFT 端到端工程与原理、RL 闭环与 13 种前沿对齐算法（PPO / DPO 家族 / GRPO / DAPO / Dr.GRPO / GSPO / RLOO / REINFORCE++ / ReMax），到 GPU / 华为昇腾 NPU 软硬结合、Qwen2.5/Qwen3/Qwen-VL 目录逐文件解析、vLLM 推理全细节、System One 判断模型（Jev / Laya / NanoJev / RLCD 与概率校准），以及 **LLaMA-Factory SFT 到 verl v0.10.0（V1）分布式 RL 两大工业框架端到端流水线**。
 
-本项目在设计时同时兼顾**深度学习查阅**与**技术短视频录制演示**：抽象概念配有**寓言故事导读**，内置 **23 组可步进/暂停/大屏展开的交互动图与工程工具**，并且全部字体与 KaTeX 资产均在本地打包，**中国大陆无 VPN 环境可流畅访问**。
+本项目在设计时同时兼顾**深度学习查阅**与**技术短视频录制演示**：抽象概念配有**寓言故事导读**，内置 **28 组可步进/暂停/大屏展开的交互动图与工程工具**，并且全部字体与 KaTeX 资产均在本地打包，**中国大陆无 VPN 环境可流畅访问**。
 
 ---
 
 ## 核心特性
 
 - **11 大章节 · 三层渐进难度**：每章均按 `入门` / `进阶` / `深入` 分层编排，支持按难度筛选与学习进度本地追踪（`localStorage`）。
+- **第 1 章零基础友好（v0.6.0）**：按“寓言 → 手算小例子 → 公式 → 可运行代码”的顺序，从“文字接龙”讲起：1.2 补全 Embedding（Token ID 为何没有含义、查表、余弦相似度、训练与权重共享），1.3 改写为十级台阶（词袋与 RNN 的局限、注意力圆桌会议、Q/K/V 三词手算、√d 缩放、因果掩码、多头与 GQA、位置编码与 RoPE 四小步、Transformer Block 组装、一句话完整走一遍）；所有数字由 `pnpm verify:ch1` 校验。
 - **寓言先行 + 数学推导 + 工程落地**：
   - 第 11 章将 **LLaMA-Factory（SFT/LoRA 合并导出）** 与 **verl v0.10.0 V1（Single-Controller / TransferQueue / AgentLoop / Hybrid Engine）** 串联成完整实战跑道，附 ≤0.9 旧版对照框与 8×A800 集群实测记录，并严格区分“已验证 / 源码推断 / 未验证（含昇腾生态）”。
   - 针对车端多模态座舱 Tool-Calling、Qwen2.5 / Qwen3 / Qwen2.5-VL 与华为 ModelArts / 昇腾 NPU（CANN / HCCL / HCCS / MindSpeed / verl + vLLM-Ascend）提供实战批注。
   - 所有近期前沿论文超参或硬件 SKU 差异均给出诚实边界与存疑说明。
-- **23 组内嵌交互动图与工程沙盒**：
+- **28 组内嵌交互动图与工程沙盒**：
+  - 第 1 章零基础系列（v0.6.0 新增）：BPE 合并逐步演算、Embedding 查表与词语地图、注意力手算逐步演示（小猫 喝 牛奶）、RoPE 旋转表盘、一句话穿过整个 Transformer
   - 注意力流动 & BPE 合并、SFT Loss Masking & Sequence Packing、Teacher Forcing 暴露偏差
   - verl/OpenRLHF 风格 RL 闭环（V1 十步共卡 Sleep & Two-Phase Wake / 分离异步）、PPO 裁剪曲率与梯度门控
   - GRPO / Dr.GRPO / DAPO 组内归一化动图、13 大 RL 算法对比筛选矩阵
@@ -59,6 +61,9 @@ pnpm lint
 
 # 5. 本地预览生产构建产物
 pnpm preview
+
+# 6. 内容校验（Python 脚本需 numpy；PyTorch 对拍部分需本地 PyTorch）
+pnpm verify:ch1 && pnpm verify:interview && pnpm verify:jev && pnpm verify:frameworks && pnpm verify:anthropic
 ```
 
 ---
@@ -69,21 +74,22 @@ pnpm preview
 .
 ├── docs/                           # 架构、内容写作与部署文档
 │   ├── architecture.md             # 前端架构与本地化资源设计
-│   ├── content-guide.md            # 章节写作规范（寓言/分层/公式/存疑标注）
+│   ├── content-guide.md            # 章节写作规范（寓言/分层/台阶式零基础写作/公式/存疑标注）
+│   ├── beginner-audit.md           # 第 2~11 章新手视角审计报告（缺口、严重度与修复建议）
 │   └── deploy.md                   # Vercel 与中国大陆自托管部署指南
 ├── public/
 │   └── favicon.svg                 # 站点矢量图标
 ├── src/
 │   ├── components/
 │   │   ├── content/                # KaTeX、CodeBlock、FableCard、EngineeringNote、ChapterRenderer
-│   │   ├── interactives/           # 23 个交互动图与工程工具组件 + AnimationStage 控制器
+│   │   ├── interactives/           # 28 个交互动图与工程工具组件 + AnimationStage 控制器
 │   │   ├── layout/                 # AppShell、SearchModal (⌘K)、ThemeContext、ProgressContext
 │   │   └── ui/                     # 基于 Radix UI + Tailwind v4 的基础 UI 原语
 │   │   ├── interview/              # 面试专区卡片组件（QuestionCard、SourceBadges、InlineInterview、ChapterInterviewList）
 │   │   └── anthropic/              # Anthropic 页面组件（AnthropicLinkCard、GuideReferenceCard）
 │   ├── data/
 │   │   ├── anthropic/              # Anthropic 工程技术点（types.ts、posts.ts、search.ts、guide.ts）
-│   │   ├── chapters/               # ch1 ~ ch11 结构化章节内容与 code/ 可运行示例
+│   │   ├── chapters/               # ch1 ~ ch11 结构化章节内容、ch1-examples.ts（第 1 章玩具数据）与 code/ 可运行示例
 │   │   ├── interview/              # 面试题库
 │   │   │   ├── questions/          # 按主题分文件的 86 道面试题
 │   │   │   ├── code/               # 8 道手撕题的 PyTorch 参考实现（.py 单一来源）
@@ -100,12 +106,14 @@ pnpm preview
 │   └── main.tsx                    # 本地字体与 KaTeX CSS 引入入口
 ├── scripts/
 │   ├── verify_anthropic_posts.mjs  # Anthropic 技术点数据校验（日期、原文 URL、标题、标签、排序）
+│   ├── verify_ch1_examples.mjs     # 第 1 章手算数字、交互数据、KaTeX 严格渲染与标点校验
+│   ├── verify_ch1_examples.py      # 第 1 章 BPE / Embedding / Attention / RoPE / Block 示例校验（可选 PyTorch 对拍）
 │   ├── verify_frameworks_demo.py   # 第 11 章 LF Mask/Neat Packing 与 verl GRPO/均衡本地校验
 │   ├── verify_interview_code.py    # 手撕代码与 PyTorch 官方算子对拍校验
 │   ├── verify_interview_placement.mjs  # 面经内嵌位置表校验（题目全覆盖、锚点存在）
 │   └── verify_jev_demo.py          # 第 10 章 Jev/Laya 概率校准与公式代码自检
 ├── CHANGELOG.md                    # Keep a Changelog 格式版本记录
-├── package.json                    # 版本 0.5.0
+├── package.json                    # 版本 0.6.0
 ├── vercel.json                     # Vercel SPA 路由 fallback 配置
 └── vite.config.ts                  # Vite + Tailwind CSS v4 + 路径别名配置
 ```
@@ -133,7 +141,7 @@ pnpm preview
    - 结论依版本 / 实现而异或学界尚无定论时，写入 `uncertain`，页面会渲染成独立的“存疑与边界”区块。
 3. **新增手撕题**：把参考实现写到 `src/data/interview/code/<name>.py`，在 `scripts/verify_interview_code.py` 中补一个与 PyTorch 官方算子对拍的检查，再到 `src/data/interview/coding.ts` 用 `?raw` 引入并补充考点、复杂度与追问。
 4. **决定它在手册里出现在哪**：在 `src/data/interview/placement.ts` 的 `QUESTION_PLACEMENTS` 中给新题 id 填 1 个（确实横跨两个知识点时才填 2 个）最贴切的 `章节 slug#小节 id`。`related` 是“扩展阅读”，可以宽；`placement` 是“这道题直接考的知识点”，要窄。手撕题同理填 `CODING_PLACEMENTS`。
-5. 运行 `pnpm build && pnpm lint && pnpm verify:interview && pnpm verify:jev && pnpm verify:frameworks`（PyTorch 校验需本地 CPU/GPU PyTorch）确保全部通过。新题会自动进入筛选器、统计数字、`⌘K` 搜索、对应小节的内嵌卡片与章末清单。
+5. 运行 `pnpm build && pnpm lint && pnpm verify:interview && pnpm verify:jev && pnpm verify:frameworks && pnpm verify:ch1`（PyTorch 校验需本地 CPU/GPU PyTorch）确保全部通过。新题会自动进入筛选器、统计数字、`⌘K` 搜索、对应小节的内嵌卡片与章末清单。
 
 ---
 

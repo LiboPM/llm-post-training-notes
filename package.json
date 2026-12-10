@@ -1,7 +1,7 @@
 {
   "name": "llm-post-training-handbook",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.8.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,6 +13,7 @@
     "verify:frameworks": "python3 -B scripts/verify_frameworks_demo.py",
     "verify:ch1": "node scripts/verify_ch1_examples.mjs && python3 -B scripts/verify_ch1_examples.py",
     "verify:fullduplex": "python3 -B scripts/verify_fullduplex_demo.py",
+    "verify:mtp": "node scripts/verify_mtp.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

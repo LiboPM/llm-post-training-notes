@@ -31,6 +31,7 @@ import { DuplexTimelineAnim } from './DuplexTimelineAnim'
 import { DuplexTokenLayoutViz } from './DuplexTokenLayoutViz'
 import { DuplexDataSynthAnim } from './DuplexDataSynthAnim'
 import { DuplexTrainingPipelineExplorer } from './DuplexTrainingPipelineExplorer'
+import { MtpSpeculativeAnim } from './MtpSpeculativeAnim'
 
 export function InteractiveEmbed({ id, variant }: { id: InteractiveId; variant?: string }) {
   switch (id) {
@@ -98,5 +99,7 @@ export function InteractiveEmbed({ id, variant }: { id: InteractiveId; variant?:
       return <DuplexDataSynthAnim />
     case 'duplex-training-pipeline':
       return <DuplexTrainingPipelineExplorer />
+    case 'mtp-speculative':
+      return <MtpSpeculativeAnim />
   }
 }

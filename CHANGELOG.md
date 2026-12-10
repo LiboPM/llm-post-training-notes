@@ -6,6 +6,20 @@
 
 - 计划扩充：多轮 Agentic RL 环境沙盒模拟器、Qwen3-VL 视频时序 M-RoPE 交互示意图、章节小测验题库。
 
+## [0.7.0] - 2026-12-10
+
+### 新增
+- **第 12 章《全双工语音对话模型是怎么训出来的》**（11 个小节，入门 / 进阶 / 深入）：从“对讲机 vs 电话”寓言讲起，覆盖 L0/L1/L2 三条路线与 16 个代表模型对照表、语音 codec 与帧率、并行多流与分块交错两类序列布局、四阶段训练流水线、双通道数据与五种合成配方、控制 token 与损失设计、2026 年面向“时机”的 DPO / GRPO（BayLing-Duplex、ASPIRin、DuplexPO、WL、D2）、Full-Duplex-Bench 全家评测，以及与车端 omni 座舱 Agent 的关联；全部论断标注来源，未核实项集中列在 12.11。
+- **4 个交互组件**（全站扩充至 32 组）：对讲机 vs 电话时间线（`duplex-timeline`）、序列布局可视化（`duplex-token-layout`）、双通道对话合成器（含 DPO 负样本，`duplex-data-synth`）、训练流水线浏览器（`duplex-training-pipeline`）；首页新增“第六阶段”与 2 张快捷实验卡，实验室页新增“全双工语音 (Ch12)”分类。
+- **教学示意代码与校验脚本**：新增 `src/data/chapters/code/duplex_synth_demo.py`、`src/lib/duplexSynth.ts`、`scripts/verify_fullduplex_demo.py` 与 `pnpm verify:fullduplex`（Python 与 TS 核心逻辑对拍校验）。
+- **来源与边界文档**：新增 `docs/ch12-full-duplex-sources.md`，汇总参考文献、未核实项清单及各小节论断与来源编号对应关系。
+
+### 变更
+- 更新 `AppShell`（导航章节数、实验室数与版本号 `v0.7.0`）、`HomePage`、`LabsPage`、`InteractiveRegistry`、`README.md` 与 `package.json`。
+
+### 说明
+- 中文为转述总结，非官方翻译；厂商（Thinking Machines、字节 Seed）数字为自报，未经独立复现；“编者解读”区块为本站观点。
+
 ## [0.6.0] - 2026-12-07
 
 本版本根据读者反馈（“1.2 只讲了 Tokenizer 没讲 Embedding”“1.3 没有由浅入深”“我连 Transformer 是啥都不知道”）把第 1 章改写为零基础友好版本：按“寓言 → 手算小例子 → 公式 → 可运行代码”的顺序，每个新名词第一次出现就解释。原有的正确内容全部保留，只做了重新排序与扩写；四个小节的 id 不变，面经内嵌位置无需调整。

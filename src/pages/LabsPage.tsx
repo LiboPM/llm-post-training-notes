@@ -15,6 +15,7 @@ interface LabMeta {
     | '系统硬件与推理'
     | '判断模型 (Jev)'
     | '框架流水线 (LF & verl)'
+    | '全双工语音 (Ch12)'
   chapterPath: string
 }
 
@@ -47,6 +48,10 @@ const LABS: LabMeta[] = [
   { id: 'lf-data-pipeline', title: 'LLaMA-Factory 6 层数据与 Mask', category: '框架流水线 (LF & verl)', chapterPath: '/chapter/verl-llamafactory#ch11-lf-callchain-data' },
   { id: 'verl-step-timeline', title: 'verl V1 _step_once 十步时序', category: '框架流水线 (LF & verl)', chapterPath: '/chapter/verl-llamafactory#ch11-verl-step-loop' },
   { id: 'hybrid-engine-resharding', title: 'Hybrid Engine 两阶段唤醒与同步', category: '框架流水线 (LF & verl)', chapterPath: '/chapter/verl-llamafactory#ch11-hybrid-engine' },
+  { id: 'duplex-timeline', title: '对讲机 vs 电话时间线', category: '全双工语音 (Ch12)', chapterPath: '/chapter/full-duplex#ch12-fable-duplex' },
+  { id: 'duplex-token-layout', title: '全双工序列布局可视化', category: '全双工语音 (Ch12)', chapterPath: '/chapter/full-duplex#ch12-sequence-layout' },
+  { id: 'duplex-data-synth', title: '双通道对话合成器（含 DPO 负样本）', category: '全双工语音 (Ch12)', chapterPath: '/chapter/full-duplex#ch12-data' },
+  { id: 'duplex-training-pipeline', title: '全双工训练流水线浏览器', category: '全双工语音 (Ch12)', chapterPath: '/chapter/full-duplex#ch12-training-pipeline' },
 ]
 
 export function LabsPage({ onNavigate }: { onNavigate: (path: string) => void }) {
@@ -63,10 +68,10 @@ export function LabsPage({ onNavigate }: { onNavigate: (path: string) => void })
             </span>
             <div>
               <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">
-                交互动图与工程工具箱（28 合 1 录制舞台）
+                交互动图与工程工具箱（32 合 1 录制舞台）
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                集中收录全站全部 28 个互动组件，配合顶部“演示模式”即可一键展开无干扰全屏演示与录屏
+                集中收录全站全部 32 个互动组件，配合顶部“演示模式”即可一键展开无干扰全屏演示与录屏
               </p>
             </div>
           </div>

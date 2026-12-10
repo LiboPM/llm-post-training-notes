@@ -27,6 +27,10 @@ import { EmbeddingSpaceAnim } from './EmbeddingSpaceAnim'
 import { AttentionNumericAnim } from './AttentionNumericAnim'
 import { RopeRotationAnim } from './RopeRotationAnim'
 import { TransformerPipelineAnim } from './TransformerPipelineAnim'
+import { DuplexTimelineAnim } from './DuplexTimelineAnim'
+import { DuplexTokenLayoutViz } from './DuplexTokenLayoutViz'
+import { DuplexDataSynthAnim } from './DuplexDataSynthAnim'
+import { DuplexTrainingPipelineExplorer } from './DuplexTrainingPipelineExplorer'
 
 export function InteractiveEmbed({ id, variant }: { id: InteractiveId; variant?: string }) {
   switch (id) {
@@ -86,5 +90,13 @@ export function InteractiveEmbed({ id, variant }: { id: InteractiveId; variant?:
       return <RopeRotationAnim />
     case 'transformer-pipeline':
       return <TransformerPipelineAnim />
+    case 'duplex-timeline':
+      return <DuplexTimelineAnim />
+    case 'duplex-token-layout':
+      return <DuplexTokenLayoutViz />
+    case 'duplex-data-synth':
+      return <DuplexDataSynthAnim />
+    case 'duplex-training-pipeline':
+      return <DuplexTrainingPipelineExplorer />
   }
 }

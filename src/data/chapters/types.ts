@@ -29,6 +29,10 @@ export type InteractiveId =
   | 'attention-numeric'
   | 'rope-rotation'
   | 'transformer-pipeline'
+  | 'duplex-timeline'
+  | 'duplex-token-layout'
+  | 'duplex-data-synth'
+  | 'duplex-training-pipeline'
 
 export interface AlgorithmSpec {
   id: string

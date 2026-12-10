@@ -49,7 +49,7 @@ function renderInlineAtom(text: string, keyPrefix: string): ReactNode[] {
       nodes.push(
         <code
           key={`${keyPrefix}-c-${idx++}`}
-          className="mx-0.5 rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.86em] text-sky-700 dark:border-slate-700/80 dark:bg-slate-800/90 dark:text-sky-300"
+          className="mx-0.5 rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.86em] text-sky-700 [overflow-wrap:anywhere] dark:border-slate-700/80 dark:bg-slate-800/90 dark:text-sky-300"
         >
           {raw.slice(1, -1)}
         </code>,
@@ -126,7 +126,7 @@ export function RichText({ text }: { text: string }) {
           return (
             <code
               key={i}
-              className="mx-0.5 rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.86em] text-sky-700 dark:border-slate-700/80 dark:bg-slate-800/90 dark:text-sky-300"
+              className="mx-0.5 rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.86em] text-sky-700 [overflow-wrap:anywhere] dark:border-slate-700/80 dark:bg-slate-800/90 dark:text-sky-300"
             >
               {tok.value}
             </code>

@@ -106,7 +106,7 @@ export function SophonPlaceholderSwapAnim() {
               &quot;用户说：<span className="rounded bg-amber-200/80 px-1.5 py-0.5 font-bold text-amber-900 dark:bg-amber-500/30 dark:text-amber-200">{audioTokenName}</span> 语气是？&quot;
             </div>
             <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
-              这和 Qwen-VL 把 1 个图像标记展开成若干 <code className="font-mono">&lt;|image_pad|&gt;</code> 完全一样：10 秒音频对应 63 帧（或截断 62 帧），这里为便于看清用 N = {audioFrames} 帧示意。
+              这和 Qwen-VL 把 1 个图像标记展开成若干 <code className="font-mono">&lt;|image_pad|&gt;</code> 完全一样：10 秒音频理想口径对应 62/63 个音频 token（开启 <code className="font-mono">audio_full_length</code> 时为 65 个），这里为便于看清用 N = {audioFrames} 帧示意。
             </p>
           </div>
         )}

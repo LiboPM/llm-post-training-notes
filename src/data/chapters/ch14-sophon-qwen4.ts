@@ -22,7 +22,7 @@ export const ch14SophonQwen4: Chapter = {
   ],
   keyTakeaways: [
     'Sophon-Realtime v2（29B，Apache-2.0）用同一份 27B 权重同时扮演话轮判断、EP（后台推理）与 Anchor（逐句说话）三个角色，搭配 1.7B 语音合成模型 Sophon-TTS-Flash，实现“早开口、晚定论”的全双工对话。',
-    '一段 10 秒 16 kHz 语音（160,000 采样点）依次经过 Fbank（1,000 × 128）、Qwen3-ASR 编码器 8 倍下采样（125 × 2048）、相邻 2 帧拼接（补零 63 帧或截断 62 帧 × 4096）与 SwiGLU 连接层，最终变成与文本同维的音频向量序列。',
+    '一段 10 秒 16 kHz 语音（160,000 采样点）依次经过 Fbank（约 1,000 × 128，补零对齐后 1,008 帧）、Qwen3-ASR 编码器（约 125–131 × 1024，代码未用 config 里的 output_dim=2048）、相邻 2 帧拼接（62/63 × 2048）与 SwiGLU 投影器（Qwen4 约 50.3M 参数），最终变成与文本同维的音频向量序列。',
     '连接层对齐采用“同权重冻结老师 / 学生双路 KL 蒸馏”：老师读文字、学生听语音，梯度只更新连接层，可让听音频答题逼近读文字上限（DuplexJev 论文 qa100：90% vs 91%）；语气与性别等副语言信息则靠后续单 token 选项交叉熵补齐。',
     '把主干从稠密 Qwen3.8-27B（hidden 5120）替换为 MoE 架构 Qwen4-35B-A3B（hidden 2048、激活 3B）时，编码器、TTS 与 Gateway 均可不动，重点在于重训 2048 维连接层、处理第 2 层 n-gram 查表在占位符位置的掩码、LoRA 覆盖 QSA 稀疏索引器与 vLLM 插件迁移。',
   ],
@@ -120,12 +120,12 @@ export const ch14SophonQwen4: Chapter = {
       title: '14.2 零基础拆解：一段 10 秒语音是怎么变成 62/63 个向量的？',
       level: '入门',
       summary:
-        '把最容易看晕的 6 个音频基础概念（16 kHz、Fbank、125×2048、62/63 帧拼接、SwiGLU 阀门结构、全链路维度流）拆成六级台阶，配交互图一步步讲透。',
+        '把最容易看晕的 6 个音频基础概念（16 kHz、Fbank、125–131×1024、62/63 帧拼 2048 维、SwiGLU 阀门结构、全链路维度流）拆成六级台阶，配交互图一步步讲透。',
       blocks: [
         {
           type: 'prose',
           paragraphs: [
-            '很多做纯文本后训练的工程师，第一次看语音多模态配置时都会卡在一连串神秘数字上：为什么采样率是 `16000`？`fbank` 怎么把一维波形变成了二维矩阵？编码器输出为什么突然变成 `125 × 2048`？又为什么要拼成 `62` 或 `63` 帧再塞进一个 `SwiGLU`？',
+            '很多做纯文本后训练的工程师，第一次看语音多模态配置时都会卡在一连串神秘数字上：为什么采样率是 `16000`？`fbank` 怎么把一维波形变成了二维矩阵？编码器输出为什么是 `125–131 × 1024`（而不是 config 里写的 `output_dim = 2048`）？又为什么要拼成 `62/63` 个 `2048` 维向量再塞进一个 `SwiGLU` 投影器？',
             '别急，我们把一段 **10 秒钟的录音** 当作快递包裹，沿着流水线一共走 **6 级台阶**，每一级只引入一个新想法，用最直白的日常类比把每个数字的来龙去脉算清楚。',
           ],
         },
@@ -196,94 +196,95 @@ export const ch14SophonQwen4: Chapter = {
           type: 'step',
           id: 'ch14-step-encoder',
           index: 3,
-          title: '编码器输出 125 帧 × 2048 维：8 倍时间下采样 + 语义提纯',
-          lead: '每秒 100 帧对大模型还是太密了，语音编码器负责既压缩时间长度，又把声学纹理提炼成高维特征。',
+          title: '编码器输出约 125–131 帧 × 1024 维：卷积下采样 + 语义提纯',
+          lead: '每秒 100 帧对大模型还是太密了，语音编码器负责既压缩时间长度，又把声学纹理提炼成 1024 维特征。',
         },
         {
           type: 'prose',
           paragraphs: [
-            '声谱图 `[1000, 128]` 进入冻结的 **Qwen3-ASR 编码器** 后，经历两道大工序：',
-            '第一道是**前端卷积 8 倍时间下采样**（`conv2d1`、`conv2d2`、`conv2d3` 三层步长为 2 的二维卷积，$2 \\times 2 \\times 2 = 8$）：把每秒 100 帧压成每秒 **12.5 帧**，每 1 帧恰好代表 **80 毫秒** 的语音（差不多是半个汉字的发音时长）。10 秒音频的 1,000 帧就缩成了 $1{,}000 \\div 8 = \\mathbf{125}$ 帧。',
-            '第二道是 **24 层 Transformer 编码器**（核自 `thinker/config.json`：`encoder_layers = 24`、`d_model = 1024`、`encoder_attention_heads = 16`），让每一帧都能结合前后文听懂音素与语调，最后经输出线性层投影到 **`output_dim = 2048` 维**。于是 10 秒音频变成了 **`[125, 2048]`** 的特征矩阵。',
+            '声谱图 `[1000, 128]`（开启处理器补零对齐时为 `[1008, 128]`）进入冻结的 **Qwen3-ASR 编码器**（`qwen3_asr_encoder_portable`）后，经历两道大工序：',
+            '第一道是**前端 3 层卷积下采样**（`conv2d1`、`conv2d2`、`conv2d3` 步长均为 2、`padding = 1`、通道 `480`，再经 `conv_out` `[1024, 7680]` 映射到 1024 维）：按理想 8 倍整除估算，1,000 帧缩成 **125 帧**（每帧 80 ms）；但实读源码 `djv/duplexjev_vllm/modeling_qwen3_asr_encoder.py` 可知，编码器把梅尔帧按每 **100 帧（1 秒）** 分块过 3 层卷积，每 100 帧实际吐出 **13 帧**（`100 → 50 → 25 → 13`），因此 10 秒 1,000 帧实际输出 **130 帧**，补零到 1,008 帧时输出 **131 帧**。',
+            '第二道是 **24 层 Transformer 编码器**（`d_model = 1024`、`encoder_attention_heads = 16`、`encoder_ffn_dim = 4096`），最后经过 `ln_post`（`LayerNorm(1024)`）**直接返回 1024 维特征**。实读代码与 safetensors 分片 1 文件头确认：`qwen3_asr_encoder_portable` **并未使用** `config.json` 里的 `output_dim = 2048`，权重中也不存在 `proj1` / `proj2`！于是 10 秒音频在这一步输出的是 **`[125–131, 1024]`**。',
           ],
         },
         {
           type: 'table',
-          title: '音频编码器核心参数表（核自 Sophon-Realtime-v2-29B/thinker/config.json 的 audio_config）',
-          headers: ['配置字段', '核实值', '含义说明'],
+          title: '音频编码器核心参数表（核自 thinker/config.json、源码与 shard 1 safetensors 头）',
+          headers: ['配置字段', '核实值', '含义与代码实测说明'],
           rows: [
             ['`num_mel_bins`', '**128**', '输入 Fbank 梅尔频带数，与 `preprocessor_config.json` 一致'],
-            ['`downsample_hidden_size`', '**480**', '前端 3 层卷积（8 倍时间下采样）的隐藏通道数'],
-            ['`d_model`', '**1024**', 'Transformer 编码器隐藏层维度'],
-            ['`encoder_layers`', '**24**', 'Transformer 编码器层数'],
+            ['`downsample_hidden_size`', '**480**', '前端 3 层卷积（stride=2, padding=1）的隐藏通道数；`conv_out.weight` 形状 `[1024, 7680]`'],
+            ['`d_model`', '**1024**', 'Transformer 编码器隐藏层维度，也是 `ln_post` 后**实际输出维度**'],
+            ['`encoder_layers`', '**24**', 'Transformer 编码器层数（`layers.0` 至 `layers.23`）'],
             ['`encoder_attention_heads`', '**16**', '多头自注意力头数（`num_key_value_heads = 16`）'],
             ['`encoder_ffn_dim`', '**4096**', '编码器前馈网络（FFN）中间层维度（激活函数 `gelu`）'],
-            ['`output_dim`', '**2048**', '编码器末端输出投影维度（送往相邻 2 帧拼接前）'],
+            ['`output_dim`', '**2048（未使用）**', '`config.json` 有此字段但 `qwen3_asr_encoder_portable` 代码未使用，权重无 `proj1`/`proj2`，实际输出 1024 维'],
           ],
-          note: '来源：adventists-ai/Sophon-Realtime-v2-29B/thinker/config.json（model_type: qwen3_asr_encoder_portable）。',
+          note: '来源：adventists-ai/Sophon-Realtime-v2-29B/thinker/config.json、djv/duplexjev_vllm/modeling_qwen3_asr_encoder.py 与 model-00001-of-00014.safetensors 头部元数据。',
         },
         {
           type: 'callout',
           tone: 'uncertain',
           title: '核实细节提示：Qwen3-ASR 0.6B 还是 1.7B 编码器？',
           body: [
-            '核对仓库文件时发现一处值得复现者留意的细微出入：`adventists-ai/DuplexJev-27B` 模型卡 License 栏文字写的是 `Qwen3-ASR-0.6B`，但实际权重目录 `Sophon-Realtime-v2-29B/thinker/config.json` 中的 `audio_config` 为 `encoder_layers = 24, d_model = 1024, output_dim = 2048`。',
-            '对照阿里官方仓库，`Qwen/Qwen3-ASR-0.6B` 的编码器是 `18 层 / d_model 896 / output_dim 1024`，而 **`Qwen/Qwen3-ASR-1.7B`** 的编码器恰好是 **`24 层 / d_model 1024 / output_dim 2048`**。复现加载权重时，务必直接复用 `thinker/` 里的 `audio_tower` 或 `Qwen3-ASR-1.7B` 编码器以对齐维度。',
+            '核对仓库文件与权重头发现：`adventists-ai/DuplexJev-27B` 模型卡 License 栏文字写的是 `Qwen3-ASR-0.6B`，但 `Sophon-Realtime-v2-29B/thinker/config.json` 与分片 1 实际权重均为 **`24 层 / d_model 1024 / FFN 4096`**（对应 `Qwen/Qwen3-ASR-1.7B` 的 24 层编码器，去掉了末端的 `proj1/proj2` 投影层，直接在 `ln_post` 后输出 1024 维；而 `0.6B` 为 18 层 / 896 维）。复现时务必以 `thinker/` 实测权重结构为准。',
           ],
         },
         {
           type: 'step',
           id: 'ch14-step-stack',
           index: 4,
-          title: '62 帧 vs 63 帧：相邻 2 帧拼接（stack_factor = 2）',
-          lead: '为什么还要把相邻两帧粘在一起？一切为了缩短喂给 LLM 的序列长度。',
+          title: '62/63 个 token × 2048 维：相邻 2 帧拼接与实际补零截取逻辑',
+          lead: '为什么还要把相邻两帧粘在一起？缩短序列长度，同时把 1024 × 2 拼成 2048 维。',
         },
         {
           type: 'prose',
           paragraphs: [
-            '对于大模型来说，输入序列越长，注意力计算量与 KV Cache 显存就越大，首字延迟（TTFT）也越高。每秒 12.5 帧意味着 1 分钟对话就要占 750 个 token，而人一分钟大概只说 150 到 250 个词，信息其实还有冗余。',
-            '因此 Sophon v2 沿用了 Ultravox 的经典手法（`stack_factor = 2`）：把**相邻 2 帧首尾拼成 1 帧**。宽度翻倍：$2048 \\times 2 = \\mathbf{4096}$ 维；长度减半：每秒只剩 **6.25 个音频 token**，每个 token 代表 **160 毫秒** 的语音！',
-            '那 125 是奇数，除以 2 余 1 怎么办？核对 [Ultravox 官方源码 `StackAudioFrames`](https://github.com/fixie-ai/ultravox/blob/main/ultravox/model/ultravox_model.py) 可知，默认做法是在末尾**补 1 帧全零**（pad 到 126 帧），再两两拼接得到 $\\lceil 125 / 2 \\rceil = \\mathbf{63}$ 帧 $\\times 4096$ 维；如果某些实现采用直接**截断尾帧**，则是 $\\lfloor 125 / 2 \\rfloor = \\mathbf{62}$ 帧 $\\times 4096$ 维。两种口径只差末尾 80 毫秒的 1 帧，下文与交互组件中都会明确标出。',
+            '为了把喂给 LLM 的序列长度再压一半，Sophon v2 沿用了 Ultravox 的拼帧做法（`stack_factor = 2`）：把**相邻 2 帧首尾拼成 1 帧**。因为编码器实际输出是 **1024 维**，两帧拼接后宽度恰好变为 $1024 \\times 2 = \\mathbf{2048}$ 维（已由分片 14 `multi_modal_projector.ln_pre.weight [2048]` 与 `linear_1.weight [16384, 2048]` 实测确认）。',
+            '至于 10 秒音频最终变成多少个音频 token，需要把**理想整除值**和**代码实际补零/截取逻辑**（核自 `djv/duplexjev_vllm/processing.py`）区分清楚：',
+            '• **理想值（125 帧 → 62/63 token）**：按 8 倍整除得 125 帧，每秒 6.25 token（每帧 160 ms）；按 Ultravox `StackAudioFrames` 源码对奇数帧末尾补零得 $\\lceil 125 / 2 \\rceil = \\mathbf{63}$ 帧，若截断尾帧则得 $\\lfloor 125 / 2 \\rfloor = \\mathbf{62}$ 帧。',
+            '• **处理器补零 + 默认截取前 63 个 token（`align = true, audio_full_length = false`）**：`DuplexJevProcessor._align` 先把 160,000 点波形右补零到步长 $160 \\times 8 \\times 2 = 2560$ 的整数倍（161,280 点），产出 **1,008 帧** mel；编码器按每 100 帧出 13 帧实测输出 **131 帧**（拼帧后 66 帧），但默认占位符数按 $\\lceil 1008 / 16 \\rceil = \\mathbf{63}$ 计算，因此实际只取**前 63 个 token**（末尾裁掉约 4%）。',
+            '• **全长模式补充（`Sophon v2` 配置 `audio_full_length: true`）**：`processing.py` 注释明确指出，为了避免上述 4% 尾段裁切，`Sophon-Realtime-v2-29B/thinker/config.json` 开启了 `"audio_full_length": true`（且架构名含 `"Hybrid"` 使 `align` 默认 `false`），按编码器真实帧数计算 `ceil(130 / 2) = 65` 个 token（若强制 `DJ_ALIGN=1` 则 `ceil(131 / 2) = 66`）。',
           ],
         },
         {
           type: 'step',
           id: 'ch14-step-swiglu',
           index: 5,
-          title: 'SwiGLU 连接层：用“阀门 × 水流”把 4096 维翻译成 LLM 语言',
-          lead: '拼帧后是 4096 维，但 Qwen4 词嵌入只有 2048 维（Qwen3.8 是 5120 维），必须靠 MLP 连接层完成维度转换与语义对齐。',
+          title: 'SwiGLU 投影器：单 Linear 升维 16384 再切两半（50.3M / 75.5M 参数）',
+          lead: '拼帧后是 2048 维，通过无 bias 的 SwiGLU 投影器映射到 LLM 词嵌入空间（Qwen4 为 2048 维，Qwen3.8 为 5120 维）。',
         },
         {
           type: 'prose',
           paragraphs: [
-            '如果只用一层普通线性变换，表达能力有限；如果用传统 ReLU 激活函数，负半轴直接一刀切死成 0，容易出现“神经元死亡”。现代大模型（LLaMA、Qwen 系列）的前馈网络（FFN）普遍改用 **SwiGLU（Swish-Gated Linear Unit）**，Sophon v2 的音频连接层也直接采用了同款结构（`projector_act: "swiglu"`）。',
-            '把 SwiGLU 想象成一个带智能调节阀的水管：输入向量 $x$（4096 维）同时分流进两条支路：**Up 路（水流）** 做一次线性投影承载候选特征；**Gate 路（阀门）** 先做线性投影再过平滑的 **SiLU** 激活函数，决定每个通道该开多大口子；两路结果**逐元素相乘（$\\odot$）**完成门控筛选，最后经 **Down 路** 线性层压缩到目标 LLM 的隐藏维度（Qwen4 为 2048 维，原版 Qwen3.8 为 5120 维）。',
+            '实读分片 14（`model-00014-of-00014.safetensors`）文件头与 Ultravox 投影器代码，Sophon v2 的投影器**只有 4 个无 bias 张量**，完整前向链路为：`RMSNorm(2048)`（`ln_pre`）→ **单个 `Linear(2048 → 16384)`**（`linear_1`）→ 沿最后一维 `chunk(2)` **切两半**得到前半水流 $a \\in \\mathbb{R}^{8192}$ 与后半阀门 $g \\in \\mathbb{R}^{8192}$ → 计算 $a \\odot \\mathrm{SiLU}(g)$ 得 `8192` 维 → `RMSNorm(8192)`（`ln_mid`）→ `Linear(8192 → H)`（`linear_2`）。',
+            '把“一次 Linear 输出 16384 再切两半”拆开看，在数学上**严格等价于**两个独立的 `2048 → 8192` 线性层（$W_u$ 负责水流、$W_g$ 负责阀门）；它与 LLaMA / Qwen 标准 FFN 的工程差别在于：把两次矩阵乘合并成了一次大 GEMM，并在门控相乘后多加了一层 `ln_mid` RMSNorm 稳住跨模态数值尺度。',
           ],
         },
         {
           type: 'math',
-          title: 'SwiGLU 连接层数学公式与 SiLU 定义',
+          title: 'Sophon / Ultravox SwiGLU 投影器精确前向公式与 SiLU 定义',
           formula:
-            '\\begin{aligned} \\mathrm{SwiGLU}(x) &= W_{\\mathrm{down}}\\!\\left(\\mathrm{SiLU}(W_g x) \\odot (W_u x)\\right) \\\\ \\mathrm{SiLU}(z) &= z \\cdot \\sigma(z) = \\frac{z}{1 + e^{-z}} \\end{aligned}',
+            '\\begin{aligned} [a, g] &= \\mathrm{chunk}_2\\!\\left(W_1 \\, \\mathrm{RMSNorm}_{\\mathrm{pre}}(x)\\right), \\quad a, g \\in \\mathbb{R}^{8192} \\\\ y &= W_2 \\, \\mathrm{RMSNorm}_{\\mathrm{mid}}\\!\\left(a \\odot \\mathrm{SiLU}(g)\\right), \\quad \\mathrm{SiLU}(g) = \\frac{g}{1 + e^{-g}} \\end{aligned}',
           explanation:
-            '其中 $\\odot$ 表示逐元素相乘（Hadamard 积），$\\sigma(z)$ 是 Sigmoid 函数。与 ReLU 在 $z < 0$ 时导数恒为 0 不同，SiLU 在负半轴有一小段平滑下凹（最小值约在 $z \\approx -1.28$），处处可微，梯度流通更稳。',
+            '其中 $x \\in \\mathbb{R}^{2048}$，$W_1 \\in \\mathbb{R}^{16384 \\times 2048}$，$W_2 \\in \\mathbb{R}^{H \\times 8192}$（均无 bias）。SiLU 在负半轴平滑下凹（最小值约在 $g \\approx -1.28$）且处处可微，避免了 ReLU 负半轴梯度归零的问题。',
         },
         {
           type: 'interactive',
           id: 'sophon-swiglu',
-          title: '交互图解：SwiGLU 结构、SiLU vs ReLU 曲线与参数量核算',
+          title: '交互图解：SwiGLU 投影器实测结构、SiLU vs ReLU 曲线与参数量复算',
           description:
-            '点击步骤查看数据在 Gate / Up / Down 三路中的流向，拖动探针对比 SiLU 与 ReLU 在负半轴的差异，并核对连接层参数量算式。',
+            '点击步骤查看单层 `linear_1` 切两半的门控数据流，拖动探针对比 SiLU 与 ReLU 曲线，并核对含 RMSNorm 的精确参数量。',
         },
         {
           type: 'callout',
           tone: 'tip',
-          title: '连接层参数量到底是多少？（源码核实 vs 估算算式对照）',
+          title: '投影器精确参数量复算（核自 shard 14 safetensors 权重头，含 Norm）',
           body: [
-            '核查 `Sophon-Realtime-v2-29B/thinker/config.json` 与 `model.safetensors.index.json` 可确认：连接层仅含 4 个权重张量（`ln_pre`、`linear_1`、`ln_mid`、`linear_2`），`hidden_size = 16384`，完全采用 Ultravox 的 `UltravoxProjector` 实现。',
-            '• **Ultravox 工程实现（把 $W_g$ 和 $W_u$ 合并进 `linear_1` 再对半切开 `chunk(2)`）**：`linear_1` 形状为 $4096 \\times 16384$，切半后每路为 $8192$ 维，`linear_2` 形状为 $8192 \\times d_{\\text{out}}$。因此**原版 Sophon v2**（$d_{\\text{out}} = 5120$）为 $4096 \\times 16384 + 8192 \\times 5120 = 109.05\\text{M}$（约 **1.09 亿**参数）；**换成 Qwen4**（$d_{\\text{out}} = 2048$）沿用该结构为 $4096 \\times 16384 + 8192 \\times 2048 = 83.89\\text{M}$（约 **0.84 亿**参数）。',
-            '• **标准三矩阵 SwiGLU 口径（若中间维 $d_{\\text{ff}} = 16384$ 不对半切）**：$W_g, W_u$ 各占 $4096 \\times 16384$，$W_{\\text{down}}$ 占 $16384 \\times 2048$，合计 $4096 \\times 16384 \\times 2 + 16384 \\times 2048 = 167.77\\text{M}$（约 **1.68 亿**参数）。',
-            '• **对照 DuplexJev v1 论文（`arXiv:2610.02638` §3）**：v1 使用更小的编码器输出维与连接层宽度，projector 仅约 **17.8M** 参数。换 Qwen4 复现时可根据数据规模在 18M 到 84M 之间权衡连接层宽度。',
+            '由分片 14 实测形状：`ln_pre` `[2048]`、`linear_1` `[16384, 2048]`、`ln_mid` `[8192]`、`linear_2` `[H, 8192]`（全部无 bias），两个 RMSNorm 合计 $2{,}048 + 8{,}192 = 10{,}240$ 参数：',
+            '• **原版 Sophon v2（Qwen3.8-27B，$H = 5120$）**：$2048 \\times 16384 + 8192 \\times 5120 + 10{,}240 = 33{,}554{,}432 + 41{,}943{,}040 + 10{,}240 = \\mathbf{75{,}507{,}712}$（约 **75.5M**）。',
+            '• **换主干 Qwen4-35B-A3B（$H = 2048$）**：$2048 \\times 16384 + 8192 \\times 2048 + 10{,}240 = 33{,}554{,}432 + 16{,}777{,}216 + 10{,}240 = \\mathbf{50{,}341{,}888}$（约 **50.3M**）。',
+            '• **对照 DuplexJev v1 论文（`arXiv:2610.02638` §3）**：v1 采用更窄投影层，参数量约 **17.8M**。换 Qwen4 复现时可按数据规模在 17.8M 到 50.3M 之间权衡中间宽度。',
           ],
         },
         {
@@ -291,7 +292,7 @@ export const ch14SophonQwen4: Chapter = {
           id: 'ch14-step-pipeline',
           index: 6,
           title: '把 6 步串成一张动态全景图：拖动时长实时看形状',
-          lead: '从 160,000 个采样点到 62/63 个向量，总时间压缩比超过 2,500 倍。',
+          lead: 'wav 160,000 → fbank 约 1,000×128（补零 1,008）→ 编码器约 125–131×1024 → 拼帧 62/63×2048 → 投影器 ×2048（Qwen4）。',
         },
         {
           type: 'interactive',
@@ -366,10 +367,10 @@ export const ch14SophonQwen4: Chapter = {
           type: 'code',
           title: '占位符替换与 inputs_embeds 注入核心逻辑（PyTorch 示意）',
           language: 'python',
-          code: `# 1. 音频通路：波形 -> Fbank [B, 1000, 128] -> 冻结编码器 [B, 125, 2048] -> 拼帧+SwiGLU [B, N, 2048]
+          code: `# 1. 音频通路：波形 -> Fbank [B, 1000~1008, 128] -> 冻结编码器 [B, 125~131, 1024] -> 拼帧(2048)+SwiGLU [B, N, 2048]
 with torch.no_grad():
-    enc_out = audio_encoder(mel_features)              # [B, 125, 2048]
-audio_embeds = connector(enc_out)                      # [B, N, 2048], N=63 (补零) 或 62 (截断)
+    enc_out = audio_encoder(mel_features)              # [B, 125~131, 1024] (ln_post 后直接输出)
+audio_embeds = connector(enc_out)                      # [B, N, 2048] (拼帧 1024*2=2048 -> 投影到 2048)
 
 # 2. 文本先正常查词嵌入表，此时音频占位位置上是 N 个相同的占位向量
 inputs_embeds = llm.get_input_embeddings()(input_ids)  # [B, L, 2048]
@@ -535,7 +536,7 @@ outputs = llm(inputs_embeds=inputs_embeds, attention_mask=attention_mask)`,
           title: '诚实边界：本章中的推断项与待上机实测项汇总',
           body: [
             '1. **整套“主干换成 Qwen4-35B-A3B”复现方案属于工程迁移设计（推断 / 待实测）**：Adventists AI 官方发布的 Sophon-Realtime v2 基于 Qwen3.8-27B，目前尚无官方或公开的 Qwen4 主干复现权重与基准跑分。',
-            '2. **连接层结构与参数量选择（推断）**：原版 Sophon v2 核实使用 Ultravox SwiGLU 结构（`hidden_size = 16384`，对半拆分为 8192 路，换 Qwen4 输出 2048 维时约 83.9M 参数；若采用标准三矩阵且中间维保持 16384 则约 167.8M）。最终采用多宽的中间维、是否需要 `ln_mid`，需以实测收敛速度与显存预算为准。',
+            '2. **投影器中间宽度选型（推断）**：原版 Sophon v2 实测权重为 `RMSNorm(2048) → Linear(2048→16384) → chunk(2) SwiGLU → RMSNorm(8192) → Linear(8192→H)`（无 bias），原版 $H=5120$ 约 75.5M，换 Qwen4（$H=2048$）沿用该结构约 50.3M。最终是否缩窄中间宽度（例如接近 v1 论文的 17.8M），需以实测收敛速度与数据规模为准。',
             '3. **Qwen4 第 2 层 n-gram 查表是否 mask 音频位、LoRA 是否必须覆盖 QSA `indexer`、以及保留 MoE 辅助损失的权重配比（推断 / 待实测）**：均基于 `Qwen/Qwen4-35B-A3B/config.json` 结构推演，尚缺公开消融数据，建议在第 1 步与第 4 步先用小规模数据做 A/B 对照。',
             '4. **vLLM 插件移植与 TP2 部署细节（推断 / 待实测）**：`duplexjev-vllm` 向支持 Qwen4 的 vLLM 版本迁移的具体接口改动、TP2 下 EP / Anchor / TTS 显存分配与实际 TTFT 延迟，需以目标集群硬件与 vLLM 版本实测为准。',
             '5. **音频编码器版本文字出入（已核实差异）**：如 14.2 节所述，`thinker/config.json` 的编码器维度（24 层 / 1024 / 2048）对应 `Qwen3-ASR-1.7B`，而 `DuplexJev-27B` 模型卡 License 栏写作 `Qwen3-ASR-0.6B`，工程实施请以实际权重配置文件为准。',

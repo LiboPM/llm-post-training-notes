@@ -5,7 +5,6 @@ import {
   sigmoid,
   silu,
   siluDeriv,
-  standardSwigluParams,
   ultravoxSwigluParams,
 } from '@/lib/sophonMath'
 import { cn } from '@/lib/utils'
@@ -62,9 +61,8 @@ export function SophonSwigluAnim() {
   const probeSig = sigmoid(probeX)
   const probeDeriv = siluDeriv(probeX)
 
-  const ultravoxParamsQwen4 = ultravoxSwigluParams(4096, 16384, 2048)
-  const ultravoxParamsQwen38 = ultravoxSwigluParams(4096, 16384, 5120)
-  const standardParamsQwen4 = standardSwigluParams(4096, 16384, 2048)
+  const paramsQwen38 = ultravoxSwigluParams(2048, 16384, 5120, true)
+  const paramsQwen4 = ultravoxSwigluParams(2048, 16384, 2048, true)
 
   const activeHighlight = (idx: number) =>
     step === idx
@@ -73,24 +71,24 @@ export function SophonSwigluAnim() {
 
   return (
     <AnimationStage
-      title="SwiGLU 连接层结构与 SiLU / ReLU 激活曲线对比"
-      subtitle="左侧拆解“阀门（Gate）× 水流（Up）”的双路结构，右侧拖动 x 观察 SiLU 为什么比 ReLU 更平滑。"
+      title="SwiGLU 投影器实际结构与 SiLU / ReLU 激活曲线对比"
+      subtitle="左侧按实测权重展示“单 Linear 输出 16384 再切两半”结构，右侧拖动 x 观察 SiLU 与 ReLU 曲线差异。"
       stepLabels={[
-        '1. 输入拼接特征 x (4096)',
-        '2. Gate 路：Linear + SiLU（阀门）',
-        '3. Up 路与逐元素相乘 ⊙',
-        '4. Down 投影到 LLM 维度',
+        '1. 输入拼帧特征 x (2048) + RMSNorm',
+        '2. 单层 Linear (2048 → 16384, 无 bias)',
+        '3. chunk(2) 切两半：a ⊙ SiLU(g) 得 8192',
+        '4. RMSNorm(8192) + Linear (8192 → H)',
       ]}
       step={step}
       onStepChange={setStep}
     >
       <div className="space-y-4">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {/* Left: SwiGLU Structure SVG */}
+          {/* Left: Actual Ultravox/Sophon SwiGLU Structure SVG */}
           <div className="rounded-xl border border-slate-200/90 bg-white/95 p-3.5 dark:border-slate-800 dark:bg-slate-950/75">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                SwiGLU 连接层数据流（LLaMA / Qwen 同款 FFN 结构）
+                投影器实测结构（无 bias，核自 shard 14 权重头）
               </span>
               <div className="flex gap-1">
                 {([2048, 5120] as const).map((d) => (
@@ -105,131 +103,136 @@ export function SophonSwigluAnim() {
                         : 'border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400',
                     )}
                   >
-                    输出 {d}
+                    H = {d}
                   </button>
                 ))}
               </div>
             </div>
 
             <svg
-              viewBox="0 0 380 230"
+              viewBox="0 0 400 225"
               className="w-full h-auto"
               role="img"
-              aria-label="SwiGLU 结构示意图"
+              aria-label="Sophon SwiGLU 投影器实际结构示意图"
             >
-              {/* Input x */}
+              {/* Input x + ln_pre */}
               <rect
-                x="14"
-                y="90"
+                x="8"
+                y="84"
                 width="68"
+                height="56"
+                rx="10"
+                className={cn('fill-sky-50 dark:fill-sky-950/60', activeHighlight(0))}
+              />
+              <text x="42" y="103" textAnchor="middle" className="fill-slate-900 dark:fill-slate-100 text-[10px] font-bold">
+                x (2048)
+              </text>
+              <text x="42" y="118" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[9px] font-mono">
+                RMSNorm
+              </text>
+              <text x="42" y="131" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[8.5px]">
+                ln_pre
+              </text>
+
+              <path d="M76 112 L92 112" fill="none" className="stroke-slate-400 dark:stroke-slate-500" strokeWidth="1.6" />
+
+              {/* Single linear_1 */}
+              <rect
+                x="92"
+                y="76"
+                width="82"
+                height="72"
+                rx="10"
+                className={cn('fill-indigo-50 dark:fill-indigo-950/50', activeHighlight(1))}
+              />
+              <text x="133" y="96" textAnchor="middle" className="fill-indigo-800 dark:fill-indigo-300 text-[10px] font-bold">
+                linear_1
+              </text>
+              <text x="133" y="112" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[9.5px] font-mono">
+                2048 → 16384
+              </text>
+              <text x="133" y="128" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[8.5px]">
+                单线性层 · 无 bias
+              </text>
+              <text x="133" y="140" textAnchor="middle" className="fill-indigo-600 dark:fill-indigo-400 text-[8.5px] font-mono">
+                chunk(2) 切两半
+              </text>
+
+              {/* Split from linear_1 into a and g */}
+              <path d="M174 96 L192 96 L192 48 L206 48" fill="none" className="stroke-slate-400 dark:stroke-slate-500" strokeWidth="1.5" />
+              <path d="M174 128 L192 128 L192 174 L206 174" fill="none" className="stroke-slate-400 dark:stroke-slate-500" strokeWidth="1.5" />
+
+              {/* Top half: a (8192) */}
+              <rect
+                x="206"
+                y="24"
+                width="76"
                 height="48"
-                rx="10"
-                className={cn(
-                  'fill-sky-50 dark:fill-sky-950/60',
-                  activeHighlight(0),
-                )}
+                rx="9"
+                className={cn('fill-sky-50 dark:fill-sky-950/50', activeHighlight(2))}
               />
-              <text x="48" y="110" textAnchor="middle" className="fill-slate-900 dark:fill-slate-100 text-[11px] font-bold">
-                输入 x
+              <text x="244" y="44" textAnchor="middle" className="fill-sky-800 dark:fill-sky-300 text-[10px] font-bold">
+                前半 a（水流）
               </text>
-              <text x="48" y="126" textAnchor="middle" className="fill-sky-700 dark:fill-sky-300 text-[10px] font-mono">
-                4096 维
+              <text x="244" y="60" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[9.5px] font-mono">
+                8192 维
               </text>
 
-              {/* Split arrows */}
-              <path d="M82 114 L104 114 L104 52 L120 52" fill="none" className="stroke-slate-400 dark:stroke-slate-500" strokeWidth="1.6" />
-              <path d="M82 114 L104 114 L104 176 L120 176" fill="none" className="stroke-slate-400 dark:stroke-slate-500" strokeWidth="1.6" />
-
-              {/* Gate branch */}
+              {/* Bottom half: g -> SiLU(g) */}
               <rect
-                x="120"
-                y="22"
-                width="108"
-                height="60"
-                rx="10"
-                className={cn(
-                  'fill-amber-50 dark:fill-amber-950/50',
-                  activeHighlight(1),
-                )}
+                x="206"
+                y="148"
+                width="76"
+                height="52"
+                rx="9"
+                className={cn('fill-amber-50 dark:fill-amber-950/50', activeHighlight(2))}
               />
-              <text x="174" y="42" textAnchor="middle" className="fill-amber-800 dark:fill-amber-300 text-[10px] font-bold">
-                Gate 路（阀门）
+              <text x="244" y="168" textAnchor="middle" className="fill-amber-800 dark:fill-amber-300 text-[10px] font-bold">
+                后半 g（阀门）
               </text>
-              <text x="174" y="58" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[10px] font-mono">
-                SiLU(W_g · x)
-              </text>
-              <text x="174" y="73" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[9px]">
-                决定哪些特征放行
-              </text>
-
-              {/* Up branch */}
-              <rect
-                x="120"
-                y="146"
-                width="108"
-                height="60"
-                rx="10"
-                className={cn(
-                  'fill-indigo-50 dark:fill-indigo-950/50',
-                  activeHighlight(2),
-                )}
-              />
-              <text x="174" y="166" textAnchor="middle" className="fill-indigo-800 dark:fill-indigo-300 text-[10px] font-bold">
-                Up 路（水流）
-              </text>
-              <text x="174" y="182" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[10px] font-mono">
-                W_u · x
-              </text>
-              <text x="174" y="197" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[9px]">
-                线性升维承载信息
+              <text x="244" y="184" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[9.5px] font-mono">
+                SiLU(g) · 8192
               </text>
 
               {/* Multiply node */}
-              <path d="M228 52 L254 52 L254 96" fill="none" className="stroke-slate-400 dark:stroke-slate-500" strokeWidth="1.6" />
-              <path d="M228 176 L254 176 L254 132" fill="none" className="stroke-slate-400 dark:stroke-slate-500" strokeWidth="1.6" />
+              <path d="M282 48 L298 48 L298 96" fill="none" className="stroke-slate-400 dark:stroke-slate-500" strokeWidth="1.5" />
+              <path d="M282 174 L298 174 L298 128" fill="none" className="stroke-slate-400 dark:stroke-slate-500" strokeWidth="1.5" />
               <circle
-                cx="254"
-                cy="114"
-                r="18"
-                className={cn(
-                  'fill-violet-50 dark:fill-violet-950/60',
-                  activeHighlight(2),
-                )}
+                cx="298"
+                cy="112"
+                r="16"
+                className={cn('fill-violet-50 dark:fill-violet-950/60', activeHighlight(2))}
               />
-              <text x="254" y="119" textAnchor="middle" className="fill-violet-700 dark:fill-violet-300 text-[16px] font-bold">
+              <text x="298" y="117" textAnchor="middle" className="fill-violet-700 dark:fill-violet-300 text-[15px] font-bold">
                 ⊙
               </text>
-              <text x="254" y="146" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[9px]">
-                逐元素相乘
-              </text>
 
-              {/* Arrow to Down */}
-              <path d="M272 114 L294 114" fill="none" className="stroke-slate-400 dark:stroke-slate-500" strokeWidth="1.6" />
+              {/* Arrow to ln_mid + linear_2 */}
+              <path d="M314 112 L326 112" fill="none" className="stroke-slate-400 dark:stroke-slate-500" strokeWidth="1.6" />
 
-              {/* Down projection */}
               <rect
-                x="294"
-                y="82"
-                width="74"
-                height="64"
+                x="326"
+                y="74"
+                width="68"
+                height="76"
                 rx="10"
-                className={cn(
-                  'fill-emerald-50 dark:fill-emerald-950/60',
-                  activeHighlight(3),
-                )}
+                className={cn('fill-emerald-50 dark:fill-emerald-950/60', activeHighlight(3))}
               />
-              <text x="331" y="102" textAnchor="middle" className="fill-emerald-800 dark:fill-emerald-300 text-[10px] font-bold">
-                Down 投影
+              <text x="360" y="93" textAnchor="middle" className="fill-emerald-800 dark:fill-emerald-300 text-[9px] font-mono">
+                RMSNorm
               </text>
-              <text x="331" y="118" textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[10px] font-mono">
-                W_down
+              <text x="360" y="106" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[8.5px]">
+                ln_mid (8192)
               </text>
-              <text x="331" y="135" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300 text-[10px] font-mono font-bold">
-                → {targetDim} 维
+              <text x="360" y="122" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">
+                linear_2
+              </text>
+              <text x="360" y="138" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300 text-[9.5px] font-mono font-bold">
+                8192 → {targetDim}
               </text>
             </svg>
             <div className="mt-1 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-600 dark:bg-slate-900 dark:text-slate-300">
-              Ultravox 工程实现把 W_g 与 W_u 合并成一层 <code className="font-mono">linear_1 (4096 → 16384)</code>，随后 <code className="font-mono">chunk(2)</code> 切成两路各 8192 维，再经 <code className="font-mono">ln_mid</code> 与 <code className="font-mono">linear_2 (8192 → {targetDim})</code>。
+              把 <code className="font-mono">linear_1</code> 一次输出 16384 再 <code className="font-mono">chunk(2)</code> 切半，在数学上严格等价于两个独立的 <code className="font-mono">2048 → 8192</code> 线性层（<code className="font-mono">W_u</code> 与 <code className="font-mono">W_g</code>）；与 LLaMA / Qwen 标准 FFN 的区别在于合并了一次 GEMM 并在乘积后额外插了一层 <code className="font-mono">ln_mid</code>。
             </div>
           </div>
 
@@ -354,34 +357,34 @@ export function SophonSwigluAnim() {
         {/* Parameter Count Comparison Strip */}
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs dark:border-slate-800 dark:bg-slate-900/70">
-            <div className="text-[11px] font-semibold text-slate-500">原版 Sophon v2（Ultravox 口径）</div>
+            <div className="text-[11px] font-semibold text-slate-500">原版 Sophon v2（H = 5120，含 Norm）</div>
             <div className="mt-1 font-mono text-sm font-extrabold text-slate-900 dark:text-white">
-              {(ultravoxParamsQwen38 / 1e6).toFixed(1)}M（约 1.09 亿）
+              {(paramsQwen38 / 1e6).toFixed(2)}M（约 75.5M）
             </div>
             <div className="mt-1 font-mono text-[10px] text-slate-500">
-              4096×16384 + 8192×5120
+              2048×16384 + 8192×5120 + 2048 + 8192
             </div>
           </div>
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs dark:border-emerald-500/30 dark:bg-emerald-500/10">
             <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-              换 Qwen4（沿用 Ultravox chunk 拆半）
+              换主干 Qwen4（H = 2048，含 Norm）
             </div>
             <div className="mt-1 font-mono text-sm font-extrabold text-emerald-800 dark:text-emerald-200">
-              {(ultravoxParamsQwen4 / 1e6).toFixed(1)}M（约 0.84 亿）
+              {(paramsQwen4 / 1e6).toFixed(2)}M（约 50.3M）
             </div>
             <div className="mt-1 font-mono text-[10px] text-emerald-700/80 dark:text-emerald-300/80">
-              4096×16384 + 8192×2048
+              2048×16384 + 8192×2048 + 2048 + 8192
             </div>
           </div>
-          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs dark:border-amber-500/30 dark:bg-amber-500/10">
-            <div className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-              换 Qwen4（标准 3 矩阵 d_ff=16384）
+          <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-3 text-xs dark:border-sky-500/30 dark:bg-sky-500/10">
+            <div className="text-[11px] font-semibold text-sky-700 dark:text-sky-300">
+              对照 DuplexJev v1 论文（arXiv:2610.02638）
             </div>
-            <div className="mt-1 font-mono text-sm font-extrabold text-amber-800 dark:text-amber-200">
-              {(standardParamsQwen4 / 1e6).toFixed(1)}M（约 1.68 亿）
+            <div className="mt-1 font-mono text-sm font-extrabold text-sky-800 dark:text-sky-200">
+              17.8M（更窄连接层）
             </div>
-            <div className="mt-1 font-mono text-[10px] text-amber-700/80 dark:text-amber-300/80">
-              4096×16384×2 + 16384×2048
+            <div className="mt-1 font-mono text-[10px] text-sky-700/80 dark:text-sky-300/80">
+              可按数据量在 17.8M–50.3M 间权衡
             </div>
           </div>
         </div>

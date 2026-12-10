@@ -10,9 +10,9 @@ import {
   computeAudioPipelineShapes,
   crossEntropyOneHot,
   klDivergence,
+  qwen3AsrEncoderOutputLen,
   relu,
   silu,
-  standardSwigluParams,
   ultravoxSwigluParams,
 } from '../src/lib/sophonMath.ts'
 
@@ -23,7 +23,7 @@ const check = (cond, msg) => {
 }
 const close = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol
 
-// 1. Math & pipeline shape verification (10s standard example)
+// 1. Math & pipeline shape verification (10s standard example + actual code padding/chunking)
 const s10Pad = computeAudioPipelineShapes({
   durationSec: 10,
   melBins: 128,
@@ -31,10 +31,22 @@ const s10Pad = computeAudioPipelineShapes({
   oddFramePolicy: 'pad',
 })
 check(s10Pad.numSamples === 160000, `10s samples = ${s10Pad.numSamples}`)
-check(s10Pad.melFrames === 1000, `10s melFrames = ${s10Pad.melFrames}`)
-check(s10Pad.encoderFrames === 125, `10s encoderFrames = ${s10Pad.encoderFrames}`)
+check(s10Pad.alignedSamples === 161280, `10s alignedSamples = ${s10Pad.alignedSamples}`)
+check(s10Pad.melFramesIdeal === 1000, `10s melFramesIdeal = ${s10Pad.melFramesIdeal}`)
+check(s10Pad.melFramesAligned === 1008, `10s melFramesAligned = ${s10Pad.melFramesAligned}`)
+check(s10Pad.encoderFramesIdeal === 125, `10s encoderFramesIdeal = ${s10Pad.encoderFramesIdeal}`)
+check(s10Pad.encoderFramesActual === 130, `10s actual encoderFrames (mel 1000) = ${s10Pad.encoderFramesActual}`)
+check(
+  s10Pad.encoderFramesActualAligned === 131,
+  `10s actual encoderFrames (mel 1008) = ${s10Pad.encoderFramesActualAligned}`,
+)
+check(qwen3AsrEncoderOutputLen(1000) === 130, `qwen3AsrEncoderOutputLen(1000)`)
+check(qwen3AsrEncoderOutputLen(1008) === 131, `qwen3AsrEncoderOutputLen(1008)`)
+check(s10Pad.encoderDim === 1024, `encoderDim = ${s10Pad.encoderDim}`)
 check(s10Pad.stackedFrames === 63, `10s stackedFrames (pad) = ${s10Pad.stackedFrames}`)
-check(s10Pad.stackedDim === 4096, `stackedDim = ${s10Pad.stackedDim}`)
+check(s10Pad.tokensUltravoxDefault === 63, `10s tokensUltravoxDefault = ${s10Pad.tokensUltravoxDefault}`)
+check(s10Pad.tokensFullLength === 65, `10s tokensFullLength = ${s10Pad.tokensFullLength}`)
+check(s10Pad.stackedDim === 2048, `stackedDim = ${s10Pad.stackedDim}`)
 
 const s10Floor = computeAudioPipelineShapes({
   durationSec: 10,
@@ -44,18 +56,23 @@ const s10Floor = computeAudioPipelineShapes({
 })
 check(s10Floor.stackedFrames === 62, `10s stackedFrames (floor) = ${s10Floor.stackedFrames}`)
 
-// SwiGLU parameter counts
+// SwiGLU projector parameter counts (verified from shard 14 safetensors header, including RMSNorms)
+// ln_pre[2048] + linear_1[16384,2048] + ln_mid[8192] + linear_2[H,8192]
 check(
-  ultravoxSwigluParams(4096, 16384, 5120) === 109051904,
-  `ultravox(5120) = ${ultravoxSwigluParams(4096, 16384, 5120)}`,
+  ultravoxSwigluParams(2048, 16384, 5120, true) === 75507712,
+  `ultravox(5120, with norms) = ${ultravoxSwigluParams(2048, 16384, 5120, true)}`,
 )
 check(
-  ultravoxSwigluParams(4096, 16384, 2048) === 83886080,
-  `ultravox(2048) = ${ultravoxSwigluParams(4096, 16384, 2048)}`,
+  ultravoxSwigluParams(2048, 16384, 2048, true) === 50341888,
+  `ultravox(2048, with norms) = ${ultravoxSwigluParams(2048, 16384, 2048, true)}`,
 )
 check(
-  standardSwigluParams(4096, 16384, 2048) === 167772160,
-  `standard(2048) = ${standardSwigluParams(4096, 16384, 2048)}`,
+  ultravoxSwigluParams(2048, 16384, 5120, false) === 75497472,
+  `ultravox(5120, linear only) = ${ultravoxSwigluParams(2048, 16384, 5120, false)}`,
+)
+check(
+  ultravoxSwigluParams(2048, 16384, 2048, false) === 50331648,
+  `ultravox(2048, linear only) = ${ultravoxSwigluParams(2048, 16384, 2048, false)}`,
 )
 
 // SiLU vs ReLU & KL

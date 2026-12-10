@@ -5,21 +5,42 @@ export interface AudioPipelineShapes {
   durationSec: number
   sampleRate: number
   numSamples: number
+  alignedSamples: number
   hopLength: number
   nFft: number
-  melFrames: number
+  melFramesIdeal: number
+  melFramesAligned: number
   melBins: number
   encoderDownsample: number
-  encoderFrames: number
+  encoderFramesIdeal: number
+  encoderFramesActual: number
+  encoderFramesActualAligned: number
   encoderFrameMs: number
   encoderDim: number
   stackFactor: number
   stackedFramesPad: number
   stackedFramesFloor: number
   stackedFrames: number
+  tokensUltravoxDefault: number
+  tokensFullLength: number
   stackedFrameMs: number
   stackedDim: number
   llmHiddenDim: number
+}
+
+/**
+ * 复现 djv/duplexjev_vllm/modeling_qwen3_asr_encoder.py 中的 _get_feat_extract_output_lengths
+ * 每 100 帧（1 秒）chunk 经 3 层 stride=2, padding=1 卷积后输出 13 帧。
+ */
+export function qwen3AsrEncoderOutputLen(melFrames: number, nWindow = 50): number {
+  const chunkLen = nWindow * 2
+  const leave = melFrames % chunkLen
+  const fullChunks = Math.floor(melFrames / chunkLen)
+  if (leave === 0) return fullChunks * 13
+  const f1 = Math.floor((leave - 1) / 2) + 1
+  const f2 = Math.floor((f1 - 1) / 2) + 1
+  const f3 = Math.floor((f2 - 1) / 2) + 1
+  return f3 + fullChunks * 13
 }
 
 export function computeAudioPipelineShapes(params: {
@@ -33,39 +54,54 @@ export function computeAudioPipelineShapes(params: {
   const hopLength = 160 // 10ms frame shift at 16kHz -> 100 frames/s
   const nFft = 400 // 25ms window at 16kHz
   const melBins = params.melBins ?? 128
-  const encoderDownsample = 8 // 3x stride-2 conv -> 8x downsampling (12.5 Hz)
-  const encoderDim = 2048 // Qwen3-ASR 24-layer encoder output_dim (from Sophon thinker/config.json)
+  const encoderDownsample = 8 // 3x stride-2 conv
+  const encoderDim = 1024 // 核自 modeling_qwen3_asr_encoder.py 与 shard 1 safetensors：ln_post 后直接输出 d_model=1024
   const stackFactor = 2
   const llmHiddenDim = params.llmHiddenDim ?? 2048
   const oddFramePolicy = params.oddFramePolicy ?? 'pad'
 
   const numSamples = Math.round(durationSec * sampleRate)
-  const melFrames = Math.round(numSamples / hopLength)
-  const encoderFrames = Math.floor(melFrames / encoderDownsample)
-  const encoderFrameMs = (hopLength / sampleRate) * encoderDownsample * 1000 // 80ms
+  const alignStep = hopLength * encoderDownsample * stackFactor // 2560 samples = 16 mel frames
+  const alignedSamples = Math.ceil(Math.max(numSamples, 2 * hopLength) / alignStep) * alignStep
 
-  const stackedFramesPad = Math.ceil(encoderFrames / stackFactor)
-  const stackedFramesFloor = Math.floor(encoderFrames / stackFactor)
+  const melFramesIdeal = Math.round(numSamples / hopLength)
+  const melFramesAligned = Math.round(alignedSamples / hopLength)
+
+  const encoderFramesIdeal = Math.floor(melFramesIdeal / encoderDownsample)
+  const encoderFramesActual = qwen3AsrEncoderOutputLen(melFramesIdeal)
+  const encoderFramesActualAligned = qwen3AsrEncoderOutputLen(melFramesAligned)
+  const encoderFrameMs = (hopLength / sampleRate) * encoderDownsample * 1000 // 80ms (理想口径)
+
+  const stackedFramesPad = Math.ceil(encoderFramesIdeal / stackFactor)
+  const stackedFramesFloor = Math.floor(encoderFramesIdeal / stackFactor)
   const stackedFrames = oddFramePolicy === 'pad' ? stackedFramesPad : stackedFramesFloor
+  const tokensUltravoxDefault = Math.ceil(melFramesAligned / (encoderDownsample * stackFactor))
+  const tokensFullLength = Math.ceil(encoderFramesActual / stackFactor)
   const stackedFrameMs = encoderFrameMs * stackFactor // 160ms
-  const stackedDim = encoderDim * stackFactor // 4096
+  const stackedDim = encoderDim * stackFactor // 1024 * 2 = 2048
 
   return {
     durationSec,
     sampleRate,
     numSamples,
+    alignedSamples,
     hopLength,
     nFft,
-    melFrames,
+    melFramesIdeal,
+    melFramesAligned,
     melBins,
     encoderDownsample,
-    encoderFrames,
+    encoderFramesIdeal,
+    encoderFramesActual,
+    encoderFramesActualAligned,
     encoderFrameMs,
     encoderDim,
     stackFactor,
     stackedFramesPad,
     stackedFramesFloor,
     stackedFrames,
+    tokensUltravoxDefault,
+    tokensFullLength,
     stackedFrameMs,
     stackedDim,
     llmHiddenDim,
@@ -90,23 +126,19 @@ export function relu(x: number): number {
 }
 
 /**
- * 计算 Ultravox 风格 SwiGLU 连接层参数量（不含极小的 RMSNorm 权重）：
- * linear_1: dimIn -> hiddenSize（SwiGLU 将 hiddenSize 对半拆成 gate 与 up）
- * linear_2: (hiddenSize / 2) -> dimOut
+ * 核实后的 Ultravox / Sophon v2 投影器参数量（无 bias，含 ln_pre 与 ln_mid 两个 RMSNorm）：
+ * RMSNorm(dimIn) -> linear_1(dimIn -> hiddenSize) -> chunk(2) SwiGLU -> RMSNorm(hiddenSize/2) -> linear_2(hiddenSize/2 -> dimOut)
  */
 export function ultravoxSwigluParams(
   dimIn: number,
   hiddenSize: number,
   dimOut: number,
+  includeNorms = true,
 ): number {
-  return dimIn * hiddenSize + (hiddenSize / 2) * dimOut
-}
-
-/**
- * 标准三矩阵 SwiGLU FFN 参数量（W_gate、W_up 均为 dimIn -> dFf，W_down 为 dFf -> dimOut）
- */
-export function standardSwigluParams(dimIn: number, dFf: number, dimOut: number): number {
-  return dimIn * dFf * 2 + dFf * dimOut
+  const mid = hiddenSize / 2
+  const linearParams = dimIn * hiddenSize + mid * dimOut
+  const normParams = includeNorms ? dimIn + mid : 0
+  return linearParams + normParams
 }
 
 /**

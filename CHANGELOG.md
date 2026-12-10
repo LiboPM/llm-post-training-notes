@@ -6,6 +6,16 @@
 
 - 计划扩充：多轮 Agentic RL 环境沙盒模拟器、Qwen3-VL 视频时序 M-RoPE 交互示意图、章节小测验题库。
 
+## [0.9.1] - 2026-12-10
+
+### 修复与更正
+- **第 14 章代码与 safetensors 权重头实读更正**（核自 `adventists-ai/Sophon-Realtime-v2-29B` 仓库 `djv/duplexjev_vllm/{modeling_qwen3_asr_encoder,processing,model}.py` 与 HTTP Range 实读 `thinker/model-00001-of-00014.safetensors`、`model-00014-of-00014.safetensors` 头部）：
+  1. **编码器实际输出 1024 维（非 2048）**：`qwen3_asr_encoder_portable` 经 24 层 `d_model=1024` 与 `ln_post` 后直接返回，代码未使用 `config.json` 中的 `output_dim=2048`，权重中无 `proj1`/`proj2`（`conv_out.weight` 形状 `[1024, 7680]`）。参数表保留 `output_dim=2048` 并显式标明代码未使用。
+  2. **相邻 2 帧拼接后为 2048 维（1024×2，非 4096）**：与分片 14 `multi_modal_projector.ln_pre.weight [2048]` 及 `linear_1.weight [16384, 2048]` 完全吻合。
+  3. **投影器实测结构与精确参数量（无 bias，含 RMSNorm）**：`RMSNorm(2048) → Linear(2048→16384) → chunk(2) 切两半计算 a·silu(g) 得 8192 → RMSNorm(8192) → Linear(8192→H)`。更新 SwiGLU 交互图解为单层 `linear_1` 切两半并注明与双 Linear 数学等价及与 LLaMA FFN 的区别；更新参数量为原版 Qwen3.8（$H=5120$）约 **75.5M**（`75,507,712`）、换主干 Qwen4（$H=2048$）约 **50.3M**（`50,341,888`），移除此前误算的 109.1M / 83.9M / 167.8M 口径。
+  4. **10 秒音频补零、分块下采样与截取逻辑**：同步更新全链路维度流为 `wav 160000 → fbank 约 1000×128（补零后 1008）→ 编码器约 125–131×1024 → 拼帧 62/63×2048 → 投影器 ×2048（Qwen4）`，并在正文与交互组件中说明处理器 `_align` 补零（mel 1008 → 编码器 131 帧）、Ultravox 默认取前 63 token 及 Sophon v2 配置 `audio_full_length: true` 下取 65/66 token 的代码差异。
+- 同步更新 `src/lib/sophonMath.ts`、`SophonAudioPipelineAnim`、`SophonSwigluAnim`、`SophonPlaceholderSwapAnim`、`scripts/verify_sophon.mjs`、`docs/ch14-sophon-sources.md`、`HomePage`、`AppShell`、`README.md` 与 `package.json`。
+
 ## [0.9.0] - 2026-12-10
 
 ### 新增

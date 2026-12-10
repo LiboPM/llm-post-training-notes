@@ -14,7 +14,7 @@
   - 第 11 章将 **LLaMA-Factory（SFT/LoRA 合并导出）** 与 **verl v0.10.0 V1（Single-Controller / TransferQueue / AgentLoop / Hybrid Engine）** 串联成完整实战跑道，附 ≤0.9 旧版对照框与 8×A800 集群实测记录，并严格区分“已验证 / 源码推断 / 未验证（含昇腾生态）”。
   - 第 12 章《**全双工语音对话模型是怎么训出来的**》从“对讲机 vs 电话”寓言讲起，系统拆解 L0/L1/L2 三条路线与 16 个代表模型对照、语音 codec 与帧率、并行多流（Moshi）与分块交错（SyncLLM / OmniFlatten / MiniCPM-o 4.5）序列布局、四阶段训练流水线、双通道数据与五种合成配方、控制 token 与加权损失、2026 年面向时机的 DPO / GRPO（BayLing-Duplex、ASPIRin、DuplexPO、WL、D2）、Full-Duplex-Bench 全家评测，以及与车端 omni 座舱 Agent 的关联；全部论断标注来源，未核实项集中列在 12.11。
   - 第 13 章《**多 Token 预测（MTP）：从训练提前规划到推理内置草稿**》从下棋寓言讲起，对比 Meta 2024 并行多头与 DeepSeek-V3 顺序式 MTP 模块，拆解训练期提前规划与“用完即丢”特性、推理期内置草稿头投机解码与加速比公式、vLLM / SGLang 官方开启方式，以及 Hugging Face 核实的 `Qwen/Qwen4-35B-A3B` 12-07 MTP 权重更新实例。
-  - 第 14 章《**Sophon-Realtime v2 复现：把主干换成 Qwen4**》从直播间主播与耳麦导播寓言讲起，零基础六级台阶拆解 16 kHz、Fbank（128 维）、125×2048 编码器、62/63 帧拼接与 SwiGLU 阀门结构，图解同权重双路 KL 蒸馏与占位符替换，并给出把主干从 Qwen3.8-27B 换为 Qwen4-35B-A3B 的 6 项核心改动、六步训练路线与一手核实边界。
+  - 第 14 章《**Sophon-Realtime v2 复现：把主干换成 Qwen4**》从直播间主播与耳麦导播寓言讲起，零基础六级台阶拆解 16 kHz、Fbank（128 维，补零 1008 帧）、125–131×1024 编码器、62/63 帧拼 2048 维与单 Linear 切两半 SwiGLU 投影器（Qwen3.8 约 75.5M / Qwen4 约 50.3M），图解同权重双路 KL 蒸馏与占位符替换，并给出把主干从 Qwen3.8-27B 换为 Qwen4-35B-A3B 的 6 项核心改动、六步训练路线与一手核实边界。
   - 针对车端多模态座舱 Tool-Calling、Qwen2.5 / Qwen3 / Qwen2.5-VL 与华为 ModelArts / 昇腾 NPU（CANN / HCCL / HCCS / MindSpeed / verl + vLLM-Ascend）提供实战批注。
   - 所有近期前沿论文超参或硬件 SKU 差异均给出诚实边界与存疑说明。
 - **37 组内嵌交互动图与工程沙盒**：
@@ -124,7 +124,7 @@ pnpm verify:ch1 && pnpm verify:interview && pnpm verify:jev && pnpm verify:frame
 │   ├── verify_mtp.mjs              # 第 13 章 MTP 加速比公式、KaTeX 严格渲染与标点校验
 │   └── verify_sophon.mjs           # 第 14 章音频维度/SwiGLU 公式、KaTeX 严格渲染与标点校验
 ├── CHANGELOG.md                    # Keep a Changelog 格式版本记录
-├── package.json                    # 版本 0.9.0
+├── package.json                    # 版本 0.9.1
 ├── vercel.json                     # Vercel SPA 路由 fallback 配置
 └── vite.config.ts                  # Vite + Tailwind CSS v4 + 路径别名配置
 ```

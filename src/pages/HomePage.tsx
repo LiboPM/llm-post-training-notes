@@ -138,7 +138,7 @@ const QUICK_LABS = [
   },
   {
     title: '音频全链路维度计算器（16kHz → Qwen4）',
-    desc: '拖动音频时长，实时查看 16kHz 波形、Fbank、125×2048、62/63 帧拼接与 SwiGLU 维度变化',
+    desc: '拖动音频时长，实时查看 16kHz 波形、Fbank(1000/1008)、125–131×1024、62/63×2048 拼帧与 SwiGLU 维度变化',
     path: '/chapter/sophon-qwen4#ch14-step-pipeline',
     icon: AudioWaveform,
     badge: '第 14 章',

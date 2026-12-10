@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  AudioWaveform,
   Calculator,
   CheckCircle2,
   Clock,
@@ -62,6 +63,12 @@ const STAGES = [
     desc: '从 Meta 2024 并行多头、DeepSeek-V3 顺序式 MTP 到 Qwen4-35B-A3B 权重解耦与无损投机解码',
     slugs: ['mtp'],
     accent: 'from-violet-500/15 to-sky-500/10 border-violet-500/30',
+  },
+  {
+    title: '第八阶段 · Sophon-Realtime v2 换主干 Qwen4 复现实战 (Ch 14)',
+    desc: '零基础拆解 16kHz / Fbank / SwiGLU 音频全链路，讲透双路 KL 蒸馏、占位符替换与 Qwen4-35B-A3B 主干迁移方案',
+    slugs: ['sophon-qwen4'],
+    accent: 'from-teal-500/15 to-emerald-500/10 border-teal-500/30',
   },
 ]
 
@@ -129,6 +136,13 @@ const QUICK_LABS = [
     icon: Zap,
     badge: '第 13 章',
   },
+  {
+    title: '音频全链路维度计算器（16kHz → Qwen4）',
+    desc: '拖动音频时长，实时查看 16kHz 波形、Fbank、125×2048、62/63 帧拼接与 SwiGLU 维度变化',
+    path: '/chapter/sophon-qwen4#ch14-step-pipeline',
+    icon: AudioWaveform,
+    badge: '第 14 章',
+  },
 ]
 
 export function HomePage({ onNavigate }: { onNavigate: (path: string) => void }) {
@@ -146,7 +160,7 @@ export function HomePage({ onNavigate }: { onNavigate: (path: string) => void })
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300 bg-sky-100/80 px-3 py-1 text-xs font-semibold text-sky-800 dark:border-sky-400/40 dark:bg-sky-500/15 dark:text-sky-300">
               <Sparkles className="h-3.5 w-3.5" />
-              面向大模型后训练工程师 · 寓言直觉 + 硬核公式 + 33 组交互动图
+              面向大模型后训练工程师 · 寓言直觉 + 硬核公式 + 37 组交互动图
             </span>
             <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-100/80 px-3 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-400/35 dark:bg-emerald-500/15 dark:text-emerald-300">
               Qwen2.5 / Qwen3 / VL · GPU &amp; 昇腾 NPU
@@ -176,7 +190,7 @@ export function HomePage({ onNavigate }: { onNavigate: (path: string) => void })
               className="border-slate-300 bg-white/90 text-slate-800 hover:bg-white hover:text-slate-900 dark:border-slate-600 dark:bg-slate-800/80 dark:text-white dark:hover:bg-slate-700 dark:hover:text-white"
             >
               <FlaskConical className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-              直达 33 组交互动图实验室
+              直达 37 组交互动图实验室
             </Button>
             <Button
               size="lg"
@@ -223,7 +237,7 @@ export function HomePage({ onNavigate }: { onNavigate: (path: string) => void })
             </p>
           </div>
           <Button variant="ghost" size="sm" onClick={() => onNavigate('/labs')}>
-            查看全部 33 个实验室 <ArrowRight className="h-3.5 w-3.5" />
+            查看全部 37 个实验室 <ArrowRight className="h-3.5 w-3.5" />
           </Button>
         </div>
 
@@ -264,10 +278,10 @@ export function HomePage({ onNavigate }: { onNavigate: (path: string) => void })
       <section className="space-y-6">
         <div>
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            十三章进阶学习路线图 (由浅入深)
+            十四章进阶学习路线图 (由浅入深)
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            建议按阶段循序推进；已有基础的工程师可直接切入第 6–8 章、第 11 章框架流水线实战、第 12 章（全双工语音）与第 13 章（MTP 多 Token 预测）
+            建议按阶段循序推进；已有基础的工程师可直接切入第 6–8 章、第 11 章框架流水线实战、第 12 章（全双工语音）、第 13 章（MTP）与第 14 章（Sophon v2 换主干 Qwen4）
           </p>
         </div>
 

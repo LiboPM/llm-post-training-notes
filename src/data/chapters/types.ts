@@ -34,6 +34,10 @@ export type InteractiveId =
   | 'duplex-data-synth'
   | 'duplex-training-pipeline'
   | 'mtp-speculative'
+  | 'sophon-audio-pipeline'
+  | 'sophon-swiglu'
+  | 'sophon-distillation'
+  | 'sophon-placeholder-swap'
 
 export interface AlgorithmSpec {
   id: string

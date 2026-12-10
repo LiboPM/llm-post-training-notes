@@ -16,6 +16,7 @@ interface LabMeta {
     | '判断模型 (Jev)'
     | '框架流水线 (LF & verl)'
     | '全双工语音 (Ch12)'
+    | 'Sophon v2 复现 (Ch14)'
   chapterPath: string
 }
 
@@ -53,6 +54,10 @@ const LABS: LabMeta[] = [
   { id: 'duplex-token-layout', title: '全双工序列布局可视化', category: '全双工语音 (Ch12)', chapterPath: '/chapter/full-duplex#ch12-sequence-layout' },
   { id: 'duplex-data-synth', title: '双通道对话合成器（含 DPO 负样本）', category: '全双工语音 (Ch12)', chapterPath: '/chapter/full-duplex#ch12-data' },
   { id: 'duplex-training-pipeline', title: '全双工训练流水线浏览器', category: '全双工语音 (Ch12)', chapterPath: '/chapter/full-duplex#ch12-training-pipeline' },
+  { id: 'sophon-audio-pipeline', title: '音频维度全链路交互图', category: 'Sophon v2 复现 (Ch14)', chapterPath: '/chapter/sophon-qwen4#ch14-step-pipeline' },
+  { id: 'sophon-swiglu', title: 'SwiGLU 结构与 SiLU/ReLU 曲线', category: 'Sophon v2 复现 (Ch14)', chapterPath: '/chapter/sophon-qwen4#ch14-step-swiglu' },
+  { id: 'sophon-distillation', title: '同权重双路 KL 蒸馏示意图', category: 'Sophon v2 复现 (Ch14)', chapterPath: '/chapter/sophon-qwen4#ch14-connector-training' },
+  { id: 'sophon-placeholder-swap', title: '占位符替换与 inputs_embeds 注入', category: 'Sophon v2 复现 (Ch14)', chapterPath: '/chapter/sophon-qwen4#ch14-connector-training' },
 ]
 
 export function LabsPage({ onNavigate }: { onNavigate: (path: string) => void }) {
@@ -69,10 +74,10 @@ export function LabsPage({ onNavigate }: { onNavigate: (path: string) => void })
             </span>
             <div>
               <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">
-                交互动图与工程工具箱（33 合 1 录制舞台）
+                交互动图与工程工具箱（37 合 1 录制舞台）
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                集中收录全站全部 33 个互动组件，配合顶部“演示模式”即可一键展开无干扰全屏演示与录屏
+                集中收录全站全部 37 个互动组件，配合顶部“演示模式”即可一键展开无干扰全屏演示与录屏
               </p>
             </div>
           </div>

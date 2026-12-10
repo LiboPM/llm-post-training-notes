@@ -6,6 +6,17 @@
 
 - 计划扩充：多轮 Agentic RL 环境沙盒模拟器、Qwen3-VL 视频时序 M-RoPE 交互示意图、章节小测验题库。
 
+## [0.9.0] - 2026-12-10
+
+### 新增
+- **第 14 章《Sophon-Realtime v2 复现：把主干换成 Qwen4》**（`/chapter/sophon-qwen4`，5 个小节，入门 / 进阶 / 深入）：以新闻直播间“主播 Anchor + 耳麦导播 EP + 场控”寓言讲清同权重三角色架构，逐项对比原版主干 Qwen3.8-27B 与目标主干 Qwen4-35B-A3B（全部核自 Hugging Face `config.json`）；用六级台阶零基础拆解 16 kHz 采样率、Fbank（核实 128 维）、编码器 8 倍下采样（125 × 2048）、相邻 2 帧拼接（补零 63 帧 / 截断 62 帧 × 4096）与 SwiGLU 阀门结构；深入剖析同权重冻结老师 / 学生双路 KL 蒸馏、副语言局限与单 token 选项交叉熵、占位符替换与 `inputs_embeds` 注入，以及把主干替换为 Qwen4-35B-A3B 的 6 项核心改动与六步训练验收路线，所有推断与待实测项均以 `uncertain` 区块诚实标明。
+- **新增 4 组交互组件**（全站扩充至 37 组）：音频维度全链路计算器（`sophon-audio-pipeline`）、SwiGLU 结构与 SiLU/ReLU 曲线对比（`sophon-swiglu`）、双路 KL 蒸馏示意图（`sophon-distillation`）、占位符替换与 Qwen4 n-gram 警示（`sophon-placeholder-swap`）。
+- **来源与校验**：新增 `src/lib/sophonMath.ts`、`docs/ch14-sophon-sources.md` 与 `scripts/verify_sophon.mjs`（`pnpm verify:sophon`，校验维度与参数量公式、全章 KaTeX 严格渲染与无破折号标点）。
+
+### 变更
+- 第 12 章 `12.10` 与 第 13 章 `13.5` 各补充一行指向第 14 章 `/chapter/sophon-qwen4` 的交叉链接（不改动既有正文）。
+- 更新 `AppShell`（章节数、实验室数与版本号 `v0.9.0`）、`HomePage`（第八阶段与快捷实验卡）、`LabsPage`、`InteractiveRegistry`、`README.md` 与 `package.json`。
+
 ## [0.8.0] - 2026-12-10
 
 ### 新增

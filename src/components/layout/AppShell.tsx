@@ -106,7 +106,7 @@ export function AppShell({ currentPath, onNavigate, children }: AppShellProps) {
           )}
         >
           <FlaskConical className="h-4 w-4 shrink-0" />
-          <span>交互动图与工程工具箱 (33)</span>
+          <span>交互动图与工程工具箱 (37)</span>
         </button>
 
         <button
@@ -154,7 +154,7 @@ export function AppShell({ currentPath, onNavigate, children }: AppShellProps) {
         </button>
 
         <div className="pt-3 pb-1 px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-          十三大核心章节 · 由浅入深
+          十四大核心章节 · 由浅入深
         </div>
 
         {CHAPTERS.map((ch) => {
@@ -240,7 +240,7 @@ export function AppShell({ currentPath, onNavigate, children }: AppShellProps) {
                 <div className="flex items-center gap-1.5 text-sm font-bold tracking-tight text-slate-900 dark:text-white">
                   <span>大模型后训练实战图解</span>
                   <span className="hidden rounded-full bg-sky-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-600 sm:inline-block dark:text-sky-400">
-                    v0.8.0
+                    v0.9.0
                   </span>
                 </div>
                 <div className="hidden text-[11px] text-slate-500 sm:block dark:text-slate-400">
@@ -337,9 +337,9 @@ export function AppShell({ currentPath, onNavigate, children }: AppShellProps) {
         <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-2 px-4 sm:px-8">
           <span className="inline-flex items-center gap-1.5">
             <Sparkles className="h-3.5 w-3.5 text-sky-500" />
-            大模型后训练实战图解手册 v0.8.0 · 纯本地静态构建（KaTeX 与字体均已内嵌，无需外部 CDN）
+            大模型后训练实战图解手册 v0.9.0 · 纯本地静态构建（KaTeX 与字体均已内嵌，无需外部 CDN）
           </span>
-          <span>覆盖 LLaMA-Factory / verl v0.10.0 V1 · GRPO / DAPO / GSPO · System One (Jev) · 全双工语音 · MTP · Qwen3/4/VL</span>
+          <span>覆盖 LLaMA-Factory / verl v0.10.0 V1 · GRPO / DAPO / GSPO · System One (Jev) · 全双工语音 · MTP · Sophon v2 / Qwen4</span>
         </div>
       </footer>
 

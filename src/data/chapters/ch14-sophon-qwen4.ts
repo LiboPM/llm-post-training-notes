@@ -208,6 +208,21 @@ export const ch14SophonQwen4: Chapter = {
           ],
         },
         {
+          type: 'table',
+          title: '音频编码器核心参数表（核自 Sophon-Realtime-v2-29B/thinker/config.json 的 audio_config）',
+          headers: ['配置字段', '核实值', '含义说明'],
+          rows: [
+            ['`num_mel_bins`', '**128**', '输入 Fbank 梅尔频带数，与 `preprocessor_config.json` 一致'],
+            ['`downsample_hidden_size`', '**480**', '前端 3 层卷积（8 倍时间下采样）的隐藏通道数'],
+            ['`d_model`', '**1024**', 'Transformer 编码器隐藏层维度'],
+            ['`encoder_layers`', '**24**', 'Transformer 编码器层数'],
+            ['`encoder_attention_heads`', '**16**', '多头自注意力头数（`num_key_value_heads = 16`）'],
+            ['`encoder_ffn_dim`', '**4096**', '编码器前馈网络（FFN）中间层维度（激活函数 `gelu`）'],
+            ['`output_dim`', '**2048**', '编码器末端输出投影维度（送往相邻 2 帧拼接前）'],
+          ],
+          note: '来源：adventists-ai/Sophon-Realtime-v2-29B/thinker/config.json（model_type: qwen3_asr_encoder_portable）。',
+        },
+        {
           type: 'callout',
           tone: 'uncertain',
           title: '核实细节提示：Qwen3-ASR 0.6B 还是 1.7B 编码器？',

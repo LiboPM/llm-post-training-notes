@@ -117,6 +117,7 @@ export const ch9Inference: Chapter = {
           title: '工程延伸：无需独立小模型的轻量草稿头（EAGLE-1/2/3）',
           body: [
             '在标准双模型投机采样之外，vLLM / SGLang 工程里最常用的轻量化路线是 **EAGLE 系列**（[arXiv:2401.15077](https://arxiv.org/abs/2401.15077)、[arXiv:2406.16858](https://arxiv.org/abs/2406.16858)、[arXiv:2503.01840](https://arxiv.org/abs/2503.01840)）：仅在目标大模型顶部挂一个单层 Transformer 草稿头，在特征层融合前一步语义与下一步 Token 嵌入做树状起草，并将验证后的隐状态或特征通过线性投影复用到下一步（EAGLE-3 采用多步 Training-Time Test 与高频词表映射 `d2t` 进一步压缩草稿头开销），无需单独维护第二个异构 Draft 模型显存与词表对齐。',
+            '另一条从预训练阶段就内建草稿能力的路线是 **MTP（Multi-Token Prediction，多 Token 预测）**，详见第 13 章 [多 Token 预测（MTP）](/chapter/mtp)。',
           ],
         },
         {

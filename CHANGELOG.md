@@ -6,6 +6,17 @@
 
 - 计划扩充：多轮 Agentic RL 环境沙盒模拟器、Qwen3-VL 视频时序 M-RoPE 交互示意图、章节小测验题库。
 
+## [0.8.0] - 2026-12-10
+
+### 新增
+- **第 13 章《多 Token 预测（MTP）：从训练提前规划到推理内置草稿》**（`/chapter/mtp`，6 个小节，入门 / 进阶 / 深入）：以下棋寓言建立直觉，系统对比 Meta 2024 并行多头（Gloeckle et al., `arXiv:2404.19737`）与 DeepSeek-V3 顺序式 MTP 模块（`arXiv:2412.19437`），阐释训练期更密信号、提前规划与推理期可丢弃特性，推导投机解码期望产出与加速比公式（Leviathan et al., `arXiv:2211.17192`），引用 DeepSeek-V3 厂商自报接受率与 TPS 数据，整理 vLLM / SGLang 官方开启方式，并结合 Hugging Face 核实的 `Qwen/Qwen4-35B-A3B`（31 个 `mtp.*` 张量、分片 31–33 与 2026-12-07 提交 `e45bb95`）拆解只更新 MTP 权重为何不影响正常输出。
+- **新增 1 个交互组件**（全站扩充至 33 组）：`MtpSpeculativeAnim`（`mtp-speculative`），演示 MTP 起草、主模型一次前向并行验货与最长前缀接受过程，支持调节接受率 α、草稿步数 γ 与草稿相对开销 c，实时计算期望单轮产出与理论加速比。
+- **来源与校验**：新增 `src/lib/mtpMath.ts`、`docs/ch13-mtp-sources.md` 与 `scripts/verify_mtp.mjs`（`pnpm verify:mtp`，校验公式精度、全部 KaTeX 严格渲染与无破折号标点）。
+
+### 变更
+- 第 9 章 `9.3` 的 EAGLE 工程延伸提示框补充一行指向第 13 章 `/chapter/mtp` 的交叉链接。
+- 更新 `AppShell`（章节数、实验室数与版本号 `v0.8.0`）、`HomePage`（第七阶段与快捷实验卡）、`LabsPage`、`InteractiveRegistry`、`README.md` 与 `package.json`。
+
 ## [0.7.0] - 2026-12-10
 
 ### 新增

@@ -33,6 +33,7 @@ export type InteractiveId =
   | 'duplex-token-layout'
   | 'duplex-data-synth'
   | 'duplex-training-pipeline'
+  | 'mtp-speculative'
 
 export interface AlgorithmSpec {
   id: string

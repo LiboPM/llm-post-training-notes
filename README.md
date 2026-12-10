@@ -2,27 +2,28 @@
 
 面向大模型后训练算法与系统工程师的**全中文交互式学习网站**，覆盖从 Token / Attention 筑基、SFT 端到端工程与原理、RL 闭环与 13 种前沿对齐算法（PPO / DPO 家族 / GRPO / DAPO / Dr.GRPO / GSPO / RLOO / REINFORCE++ / ReMax），到 GPU / 华为昇腾 NPU 软硬结合、Qwen2.5/Qwen3/Qwen-VL 目录逐文件解析、vLLM 推理全细节、System One 判断模型（Jev / Laya / NanoJev / RLCD 与概率校准），以及 **LLaMA-Factory SFT 到 verl v0.10.0（V1）分布式 RL 两大工业框架端到端流水线**。
 
-本项目在设计时同时兼顾**深度学习查阅**与**技术短视频录制演示**：抽象概念配有**寓言故事导读**，内置 **32 组可步进/暂停/大屏展开的交互动图与工程工具**，并且全部字体与 KaTeX 资产均在本地打包，**中国大陆无 VPN 环境可流畅访问**。
+本项目在设计时同时兼顾**深度学习查阅**与**技术短视频录制演示**：抽象概念配有**寓言故事导读**，内置 **33 组可步进/暂停/大屏展开的交互动图与工程工具**，并且全部字体与 KaTeX 资产均在本地打包，**中国大陆无 VPN 环境可流畅访问**。
 
 ---
 
 ## 核心特性
 
-- **12 大章节 · 三层渐进难度**：每章均按 `入门` / `进阶` / `深入` 分层编排，支持按难度筛选与学习进度本地追踪（`localStorage`）。
+- **13 大章节 · 三层渐进难度**：每章均按 `入门` / `进阶` / `深入` 分层编排，支持按难度筛选与学习进度本地追踪（`localStorage`）。
 - **第 1 章零基础友好（v0.6.0）**：按“寓言 → 手算小例子 → 公式 → 可运行代码”的顺序，从“文字接龙”讲起：1.2 补全 Embedding（Token ID 为何没有含义、查表、余弦相似度、训练与权重共享），1.3 改写为十级台阶（词袋与 RNN 的局限、注意力圆桌会议、Q/K/V 三词手算、√d 缩放、因果掩码、多头与 GQA、位置编码与 RoPE 四小步、Transformer Block 组装、一句话完整走一遍）；所有数字由 `pnpm verify:ch1` 校验。
 - **寓言先行 + 数学推导 + 工程落地**：
   - 第 11 章将 **LLaMA-Factory（SFT/LoRA 合并导出）** 与 **verl v0.10.0 V1（Single-Controller / TransferQueue / AgentLoop / Hybrid Engine）** 串联成完整实战跑道，附 ≤0.9 旧版对照框与 8×A800 集群实测记录，并严格区分“已验证 / 源码推断 / 未验证（含昇腾生态）”。
   - 第 12 章《**全双工语音对话模型是怎么训出来的**》从“对讲机 vs 电话”寓言讲起，系统拆解 L0/L1/L2 三条路线与 16 个代表模型对照、语音 codec 与帧率、并行多流（Moshi）与分块交错（SyncLLM / OmniFlatten / MiniCPM-o 4.5）序列布局、四阶段训练流水线、双通道数据与五种合成配方、控制 token 与加权损失、2026 年面向时机的 DPO / GRPO（BayLing-Duplex、ASPIRin、DuplexPO、WL、D2）、Full-Duplex-Bench 全家评测，以及与车端 omni 座舱 Agent 的关联；全部论断标注来源，未核实项集中列在 12.11。
+  - 第 13 章《**多 Token 预测（MTP）：从训练提前规划到推理内置草稿**》从下棋寓言讲起，对比 Meta 2024 并行多头与 DeepSeek-V3 顺序式 MTP 模块，拆解训练期提前规划与“用完即丢”特性、推理期内置草稿头投机解码与加速比公式、vLLM / SGLang 官方开启方式，以及 Hugging Face 核实的 `Qwen/Qwen4-35B-A3B` 12-07 MTP 权重更新实例。
   - 针对车端多模态座舱 Tool-Calling、Qwen2.5 / Qwen3 / Qwen2.5-VL 与华为 ModelArts / 昇腾 NPU（CANN / HCCL / HCCS / MindSpeed / verl + vLLM-Ascend）提供实战批注。
   - 所有近期前沿论文超参或硬件 SKU 差异均给出诚实边界与存疑说明。
-- **32 组内嵌交互动图与工程沙盒**：
+- **33 组内嵌交互动图与工程沙盒**：
   - 第 1 章零基础系列（v0.6.0 新增）：BPE 合并逐步演算、Embedding 查表与词语地图、注意力手算逐步演示（小猫 喝 牛奶）、RoPE 旋转表盘、一句话穿过整个 Transformer
   - 注意力流动 & BPE 合并、SFT Loss Masking & Sequence Packing、Teacher Forcing 暴露偏差
   - verl/OpenRLHF 风格 RL 闭环（V1 十步共卡 Sleep & Two-Phase Wake / 分离异步）、PPO 裁剪曲率与梯度门控
   - GRPO / Dr.GRPO / DAPO 组内归一化动图、13 大 RL 算法对比筛选矩阵
   - ZeRO-1/2/3 & FSDP 显存分片、Ring All-Reduce 双阶段通信、SFT/RL 显存计算器（支持 910B/910C 与 NVIDIA 卡型）
   - Qwen 模型文件夹逐文件透视、`@huggingface/jinja` 驱动的 Qwen Chat Template 实时渲染与 Token 边界检查器
-  - KV Cache 增长、PagedAttention 前缀共享、Speculative Decoding 投机采样验证
+  - KV Cache 增长、PagedAttention 前缀共享、Speculative Decoding 投机采样验证、MTP 内置草稿与加速比模拟器
   - System One 原语（Choice / Score / Noul）、Reliability Diagram 温度缩放校准实验室、座舱“先判后调”门控防线、三类 RLCD 训练闭环对比
   - SFT → RL 端到端串联总图与 4 大衔接断口排查、LLaMA-Factory 6 层数据与 Mask 放大镜、verl V1 `_step_once` 十步时序与旧版对照、Hybrid Engine 两阶段唤醒 CUDA IPC 同步
   - 全双工对讲机 vs 电话时间线、5 种全双工序列布局可视化、双通道对话合成器（含只改时机的 DPO 负样本）、7 家代表模型训练流水线浏览器
@@ -65,7 +66,7 @@ pnpm lint
 pnpm preview
 
 # 6. 内容校验（Python 脚本需 numpy；PyTorch 对拍部分需本地 PyTorch）
-pnpm verify:ch1 && pnpm verify:interview && pnpm verify:jev && pnpm verify:frameworks && pnpm verify:fullduplex && pnpm verify:anthropic
+pnpm verify:ch1 && pnpm verify:interview && pnpm verify:jev && pnpm verify:frameworks && pnpm verify:fullduplex && pnpm verify:mtp && pnpm verify:anthropic
 ```
 
 ---
@@ -77,6 +78,7 @@ pnpm verify:ch1 && pnpm verify:interview && pnpm verify:jev && pnpm verify:frame
 ├── docs/                           # 架构、内容写作与部署文档
 │   ├── architecture.md             # 前端架构与本地化资源设计
 │   ├── ch12-full-duplex-sources.md # 第 12 章参考文献、未核实项与论断来源索引
+│   ├── ch13-mtp-sources.md         # 第 13 章 MTP 参考文献与 Qwen4-35B-A3B 核实记录
 │   ├── content-guide.md            # 章节写作规范（寓言/分层/台阶式零基础写作/公式/存疑标注）
 │   ├── beginner-audit.md           # 第 2~11 章新手视角审计报告（缺口、严重度与修复建议）
 │   └── deploy.md                   # Vercel 与中国大陆自托管部署指南
@@ -85,14 +87,14 @@ pnpm verify:ch1 && pnpm verify:interview && pnpm verify:jev && pnpm verify:frame
 ├── src/
 │   ├── components/
 │   │   ├── content/                # KaTeX、CodeBlock、FableCard、EngineeringNote、ChapterRenderer
-│   │   ├── interactives/           # 32 个交互动图与工程工具组件 + AnimationStage 控制器
+│   │   ├── interactives/           # 33 个交互动图与工程工具组件 + AnimationStage 控制器
 │   │   ├── layout/                 # AppShell、SearchModal (⌘K)、ThemeContext、ProgressContext
 │   │   └── ui/                     # 基于 Radix UI + Tailwind v4 的基础 UI 原语
 │   │   ├── interview/              # 面试专区卡片组件（QuestionCard、SourceBadges、InlineInterview、ChapterInterviewList）
 │   │   └── anthropic/              # Anthropic 页面组件（AnthropicLinkCard、GuideReferenceCard）
 │   ├── data/
 │   │   ├── anthropic/              # Anthropic 工程技术点（types.ts、posts.ts、search.ts、guide.ts）
-│   │   ├── chapters/               # ch1 ~ ch12 结构化章节内容、ch1-examples.ts（第 1 章玩具数据）与 code/ 可运行示例
+│   │   ├── chapters/               # ch1 ~ ch13 结构化章节内容、ch1-examples.ts（第 1 章玩具数据）与 code/ 可运行示例
 │   │   ├── interview/              # 面试题库
 │   │   │   ├── questions/          # 按主题分文件的 86 道面试题
 │   │   │   ├── code/               # 8 道手撕题的 PyTorch 参考实现（.py 单一来源）
@@ -115,9 +117,10 @@ pnpm verify:ch1 && pnpm verify:interview && pnpm verify:jev && pnpm verify:frame
 │   ├── verify_fullduplex_demo.py   # 第 12 章全双工双通道数据合成与 DPO 负样本校验（Python + TS 对拍）
 │   ├── verify_interview_code.py    # 手撕代码与 PyTorch 官方算子对拍校验
 │   ├── verify_interview_placement.mjs  # 面经内嵌位置表校验（题目全覆盖、锚点存在）
-│   └── verify_jev_demo.py          # 第 10 章 Jev/Laya 概率校准与公式代码自检
+│   ├── verify_jev_demo.py          # 第 10 章 Jev/Laya 概率校准与公式代码自检
+│   └── verify_mtp.mjs              # 第 13 章 MTP 加速比公式、KaTeX 严格渲染与标点校验
 ├── CHANGELOG.md                    # Keep a Changelog 格式版本记录
-├── package.json                    # 版本 0.7.0
+├── package.json                    # 版本 0.8.0
 ├── vercel.json                     # Vercel SPA 路由 fallback 配置
 └── vite.config.ts                  # Vite + Tailwind CSS v4 + 路径别名配置
 ```

@@ -22,11 +22,16 @@ import { SftRlPipelineBridgeAnim } from './SftRlPipelineBridgeAnim'
 import { LfDataPipelineAnim } from './LfDataPipelineAnim'
 import { VerlStepTimelineAnim } from './VerlStepTimelineAnim'
 import { HybridEngineReshardingAnim } from './HybridEngineReshardingAnim'
+import { BpeMergeAnim } from './BpeMergeAnim'
+import { EmbeddingSpaceAnim } from './EmbeddingSpaceAnim'
+import { AttentionNumericAnim } from './AttentionNumericAnim'
+import { RopeRotationAnim } from './RopeRotationAnim'
+import { TransformerPipelineAnim } from './TransformerPipelineAnim'
 
-export function InteractiveEmbed({ id }: { id: InteractiveId }) {
+export function InteractiveEmbed({ id, variant }: { id: InteractiveId; variant?: string }) {
   switch (id) {
     case 'attention-flow':
-      return <AttentionFlowAnim />
+      return <AttentionFlowAnim initialMode={variant === 'bpe' ? 'bpe' : 'attention'} />
     case 'loss-masking':
       return <LossMaskingAnim />
     case 'exposure-bias':
@@ -71,5 +76,15 @@ export function InteractiveEmbed({ id }: { id: InteractiveId }) {
       return <VerlStepTimelineAnim />
     case 'hybrid-engine-resharding':
       return <HybridEngineReshardingAnim />
+    case 'bpe-merge':
+      return <BpeMergeAnim />
+    case 'embedding-space':
+      return <EmbeddingSpaceAnim />
+    case 'attention-numeric':
+      return <AttentionNumericAnim />
+    case 'rope-rotation':
+      return <RopeRotationAnim />
+    case 'transformer-pipeline':
+      return <TransformerPipelineAnim />
   }
 }

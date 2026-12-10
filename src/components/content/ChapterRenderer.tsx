@@ -5,6 +5,7 @@ import { KaTeXBlock } from './KaTeXBlock'
 import { CodeBlock } from './CodeBlock'
 import { EngineeringNote } from './EngineeringNote'
 import { AlgorithmCard } from './AlgorithmCard'
+import { StepHeading } from './StepHeading'
 import { InteractiveEmbed } from '@/components/interactives/InteractiveRegistry'
 
 export function ChapterBlocksRenderer({ blocks }: { blocks: ContentBlock[] }) {
@@ -55,7 +56,7 @@ export function ChapterBlocksRenderer({ blocks }: { blocks: ContentBlock[] }) {
               >
                 {block.title && (
                   <div className="mb-2.5 text-xs font-bold tracking-wide text-slate-800 uppercase dark:text-slate-200">
-                    {block.title}
+                    <RichText text={block.title} />
                   </div>
                 )}
                 <ul className="space-y-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
@@ -103,7 +104,7 @@ export function ChapterBlocksRenderer({ blocks }: { blocks: ContentBlock[] }) {
               >
                 {block.title && (
                   <div className="border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-800 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-200">
-                    {block.title}
+                    <RichText text={block.title} />
                   </div>
                 )}
                 <div className="overflow-x-auto">
@@ -151,12 +152,15 @@ export function ChapterBlocksRenderer({ blocks }: { blocks: ContentBlock[] }) {
           case 'interactive':
             return (
               <div key={idx} className="my-5">
-                <InteractiveEmbed id={block.id} />
+                <InteractiveEmbed id={block.id} variant={block.variant} />
               </div>
             )
 
           case 'algorithm':
             return <AlgorithmCard key={idx} algo={block.algo} />
+
+          case 'step':
+            return <StepHeading key={idx} id={block.id} index={block.index} title={block.title} lead={block.lead} />
         }
       })}
     </div>

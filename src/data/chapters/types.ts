@@ -24,6 +24,11 @@ export type InteractiveId =
   | 'lf-data-pipeline'
   | 'verl-step-timeline'
   | 'hybrid-engine-resharding'
+  | 'bpe-merge'
+  | 'embedding-space'
+  | 'attention-numeric'
+  | 'rope-rotation'
+  | 'transformer-pipeline'
 
 export interface AlgorithmSpec {
   id: string
@@ -93,10 +98,20 @@ export type ContentBlock =
       id: InteractiveId
       title: string
       description: string
+      /** 同一个交互组件的不同初始视图，例如 attention-flow 的 'bpe' 标签页。 */
+      variant?: string
     }
   | {
       type: 'algorithm'
       algo: AlgorithmSpec
+    }
+  | {
+      /** 小节内的“台阶”标题：用于把长小节拆成循序渐进的步骤，并出现在右侧目录中。 */
+      type: 'step'
+      id: string
+      index: number
+      title: string
+      lead?: string
     }
 
 export interface ChapterSection {

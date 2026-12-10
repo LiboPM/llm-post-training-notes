@@ -291,28 +291,45 @@ export function ChapterPage({
       {/* Right Sticky TOC */}
       {!focusMode && (
         <aside className="hidden xl:block w-60 shrink-0">
-          <div className="sticky top-20 rounded-2xl border border-slate-200/80 bg-white/80 p-4 dark:border-slate-800 dark:bg-[#0b1220]/80">
+          <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto rounded-2xl border border-slate-200/80 bg-white/80 p-4 dark:border-slate-800 dark:bg-[#0b1220]/80">
             <div className="mb-3 text-xs font-bold tracking-wide text-slate-500 uppercase">
               本章小节目录
             </div>
             <div className="space-y-1.5">
               {chapter.sections.map((sec) => {
                 const doneSec = isCompleted(sec.id)
+                const steps = sec.blocks.flatMap((b) => (b.type === 'step' ? [b] : []))
                 return (
-                  <button
-                    key={sec.id}
-                    type="button"
-                    onClick={() => onNavigate(`/chapter/${chapter.slug}#${sec.id}`)}
-                    className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-white cursor-pointer"
-                  >
-                    <CheckCircle2
-                      className={cn(
-                        'mt-0.5 h-3.5 w-3.5 shrink-0',
-                        doneSec ? 'text-emerald-500' : 'text-slate-300 dark:text-slate-700',
-                      )}
-                    />
-                    <span className="leading-snug">{sec.title}</span>
-                  </button>
+                  <div key={sec.id}>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(`/chapter/${chapter.slug}#${sec.id}`)}
+                      className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-white cursor-pointer"
+                    >
+                      <CheckCircle2
+                        className={cn(
+                          'mt-0.5 h-3.5 w-3.5 shrink-0',
+                          doneSec ? 'text-emerald-500' : 'text-slate-300 dark:text-slate-700',
+                        )}
+                      />
+                      <span className="leading-snug">{sec.title}</span>
+                    </button>
+                    {steps.length > 0 && (
+                      <div className="mt-0.5 mb-1 ml-[22px] space-y-0.5 border-l border-slate-200 pl-2 dark:border-slate-800">
+                        {steps.map((st) => (
+                          <button
+                            key={st.id}
+                            type="button"
+                            onClick={() => onNavigate(`/chapter/${chapter.slug}#${st.id}`)}
+                            className="flex w-full items-start gap-1.5 rounded-md px-1.5 py-1 text-left text-[11px] text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-500 dark:hover:bg-slate-800/70 dark:hover:text-white cursor-pointer"
+                          >
+                            <span className="font-mono text-indigo-500">{st.index}</span>
+                            <span className="leading-snug">{st.title}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 )
               })}
               {interviewCount > 0 && (

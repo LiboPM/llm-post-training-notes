@@ -324,6 +324,7 @@ python3 -m sglang.launch_server \\
           body: [
             '• **已直接在 Hugging Face 核实的事实**：仓库名 `Qwen/Qwen4-35B-A3B`、`config.json` 中 `mtp_num_hidden_layers: 1` 与 `mtp_use_dedicated_embeddings: false`、`model.safetensors.index.json` 中恰好 31 个 `mtp.*` 张量且全部分布在分片 31–33、2026-12-07 提交 `e45bb95` 仅修改分片 31–33 与 `README.md`，以及官方 README 声明主模型权重未变。',
             '• **未独立实测或属估算的部分**：① 分片 31–33 中还混放了部分主干、`model.visual.*` 与 `lm_head.weight`（三片 BF16 总计约 9.75 GB），本站未下载多 GB 二进制文件逐字节校验非 MTP 张量哈希，主干不变系依据官方模型卡与提交记录；② 单独剥离出的 31 个 BF16 `mtp.*` 张量体积“约 1.7 GB”为按张量形状估算值（256 个专家 `gate_up_proj` + `down_proj` 约 8.05 亿参数即约 1.61 GB，加上注意力与投影层总计约 1.68 GB；而官方模型卡概览按取整口径写作“2B MTP”）；③ Qwen 官方在 12-07 更新公告中未公布更新前后的官方 TPS 对比数字。',
+            '• **延伸阅读**：关于如何把 Qwen4-35B-A3B 作为主干迁移到全双工语音系统 Sophon-Realtime v2 中，见第 14 章 [Sophon-Realtime v2 复现：把主干换成 Qwen4](/chapter/sophon-qwen4)。',
           ],
         },
       ],

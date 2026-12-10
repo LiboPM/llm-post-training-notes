@@ -32,6 +32,10 @@ import { DuplexTokenLayoutViz } from './DuplexTokenLayoutViz'
 import { DuplexDataSynthAnim } from './DuplexDataSynthAnim'
 import { DuplexTrainingPipelineExplorer } from './DuplexTrainingPipelineExplorer'
 import { MtpSpeculativeAnim } from './MtpSpeculativeAnim'
+import { SophonAudioPipelineAnim } from './SophonAudioPipelineAnim'
+import { SophonSwigluAnim } from './SophonSwigluAnim'
+import { SophonDistillationAnim } from './SophonDistillationAnim'
+import { SophonPlaceholderSwapAnim } from './SophonPlaceholderSwapAnim'
 
 export function InteractiveEmbed({ id, variant }: { id: InteractiveId; variant?: string }) {
   switch (id) {
@@ -101,5 +105,13 @@ export function InteractiveEmbed({ id, variant }: { id: InteractiveId; variant?:
       return <DuplexTrainingPipelineExplorer />
     case 'mtp-speculative':
       return <MtpSpeculativeAnim />
+    case 'sophon-audio-pipeline':
+      return <SophonAudioPipelineAnim />
+    case 'sophon-swiglu':
+      return <SophonSwigluAnim />
+    case 'sophon-distillation':
+      return <SophonDistillationAnim />
+    case 'sophon-placeholder-swap':
+      return <SophonPlaceholderSwapAnim />
   }
 }
